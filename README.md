@@ -1,58 +1,102 @@
-# Cognition Grand Prix contestant starter
+# Apex Lab
 
-Train a starter driver on onboard video, speed, car state and opponent radar, then submit an exact private source revision plus an exact weights revision. This lightweight repository is the only tree contestants need to copy; it intentionally omits the simulator, track assets and race operations artifacts.
+A camera-driven racer and an experiment loop for Cognition Grand Prix and the Modal autoresearch track.
 
-## Start here
+**Current status:** local prototype, tested on synthetic observations and the starter toy circle. No real-circuit lap, official H100 deadline check, cloud training run, or portal submission has been completed. The organizer simulator is not available to this account and the garage dataset requires team access.
 
-For local development, use Python 3.10 or newer from this repository root:
+## What is built
+
+- A 115,242-parameter temporal CNN predicting steering and target speed from RGB frames, speed, optional car state and four radar slots.
+- NumPy-only race inference. PyTorch is used during training; the worker loads staged weights without downloads or credentials.
+- A separate pit controller that plans a compound change, respects custom pit windows and repeats a pending request until acknowledged. Race behavior still needs simulator validation.
+- Verified shard hashes, whole-circuit validation, recovery-weighted training, synchronized camera/radar mirroring and lighting augmentation. The official test split is excluded from experiment selection.
+- Four reproducible ablations, a local latency gate, bounded H100 jobs on Modal, and a Modal Model API adapter that proposes validated follow-up configs.
+- Exact-commit source export with a separate weights directory. Source/model hosting and submission remain outstanding.
+
+The original template instructions are preserved in [STARTER.md](STARTER.md). Its toy baseline still runs as `python -m participants.selftest`. `driver:Drive` now points to Apex and requires `apex.weights.npz`.
+
+## Run locally
 
 ```sh
-python3 -m venv .venv
+cd /Users/kaushiksivakumar/workspace/apex-lab
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements-train.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m apex.smoke --output artifacts/my-smoke
+```
+
+The environment is already installed. Use a fresh output directory for every experiment; existing runs are never overwritten. The smoke command creates explicitly synthetic data, trains, reloads NumPy weights, runs a toy lap and measures policy latency. Toy physics ignores the target-speed action. Do not submit these smoke weights for a real race.
+
+Initial local measurement on this Mac: Apex completed a toy lap in 171 steps; over 300 synthetic 320×240 observations with four radar slots, p99 policy latency was **2.18 ms**, maximum **2.20 ms**. This includes preprocessing but excludes worker serialization/IPC and official `Action` construction. It is not an official deadline measurement. The original starter completed its toy lap in 170 steps (17.0 simulated seconds).
+
+## Train on event data
+
+Get the pinned race-one ZIP from the [team garage](https://cognition-grand-prix.vercel.app/garage), verify its archive hash using [the dataset card](driving-dataset-card.md), and extract it so `data/dataset/manifest.json` and `data/dataset/shards/` exist. The trainer verifies every shard hash. Data and weights stay out of Git.
+
+```sh
+.venv/bin/python -m apex.train --data data/dataset \
+  --output artifacts/baseline --validation-track Spa --device mps --epochs 20
+.venv/bin/python -m apex.research --data data/dataset \
+  --output artifacts/ablations --validation-track Spa --device mps --epochs 20
+```
+
+Use `cpu` for a small wiring check or `cuda` on NVIDIA. Holding out Spa within the organizer training split leaves Zandvoort's official test split untouched. Manifest renderer checks reject legacy NumPy data. Correct race-one geometry depends on the pinned ZIP; a renderer name alone cannot establish geometry compatibility.
+
+Each experiment saves weights, hashes, source-file fingerprints, data provenance, losses, validation errors and timing. Validation MAE selects candidates; it does not measure lap time. The search chooses lowest validation error among policies with measured p99 below 25 ms and no sampled actions at or above 50 ms. This gate does not establish official race eligibility.
+
+## Run on Modal
+
+The launcher allows at most two concurrent H100 containers and a 30-minute execution timeout per trial. These are execution bounds, not a dollar spending cap; image builds, storage and other charges are separate. No cloud jobs have been launched.
+
+```sh
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m participants.selftest
+modal token new
+modal volume create apex-lab-data --version=2
+modal volume put apex-lab-data data/dataset /dataset
+modal run modal_app.py --epochs 20 --trials 4 --validation-track Spa
 ```
 
-The smoke test trains, saves, reloads and drives a checkpoint from scratch. A successful run prints JSON with `"valid": true` and `"reason": "completed"`. It does not use a cloud account or download a model.
+Reuse the data volume after the first upload. The launcher writes local `artifacts/run-…/research.json` and prints the exact weights download command. The ablations add history, recovery weighting, then augmentation. Failed jobs remain visible in the comparison.
 
-With the scoring checkout on `PYTHONPATH` as in [training](TRAINING.md#train-for-grand-prix-v1), run `"$PY" -m unittest` from this starter to test the Grand Prix observation and checkpoint path.
-
-For the public circuits, [train the Grand Prix starter](TRAINING.md#train-for-grand-prix-v1) on your allocated GPU using the same 320×240 Godot onboard view as the competition. Race 1 uses real circuit widths (roughly 12–15 m) in both physics and the onboard view. Retrain with the [current garage dataset](driving-dataset-card.md#download-and-verify) or regenerate examples on the new geometry; don't mix in old-width data. The toy checkpoint below only runs the lightweight starter track.
-
-To start with ImageNet weights instead, [fine-tune the pretrained vision starter](TRAINING.md#fine-tune-a-pretrained-vision-encoder). It learns steering and target speed on your GPU, then exports a standalone NumPy checkpoint that runs on CPU without network access.
-
-Train a toy checkpoint for local smoke tests:
+For a Model API-guided follow-up, create a Model API in Modal and set `MODAL_PROXY_TOKEN_ID` and `MODAL_PROXY_TOKEN_SECRET` in your shell. Use the URL and exact model name from that dashboard:
 
 ```sh
-python -m participants.train --output toy.weights.json
+python -m apex.propose --results artifacts/RUN/research.json \
+  --output artifacts/next-proposal.json \
+  --base-url 'https://YOUR-MODEL-API/v1' --model 'YOUR-MODEL-NAME'
+modal run modal_app.py --proposal artifacts/next-proposal.json --trials 2
 ```
 
-## Hardware and runtime
+This sends the experiment summary to the Model API. The adapter accepts only bounded training settings and records model, token usage when returned, and evidence/proposal hashes. It cannot change code, read the test split or submit an entry. The adapter and cloud launcher have not been exercised against authenticated services. See [Modal Model APIs](https://modal.com/docs/guide/model-apis) and [Volumes](https://modal.com/docs/guide/volumes).
 
-- **GPU:** Each portal practice attempt and each qualifying run gets an isolated sandbox requesting one NVIDIA H100. In the race, all policy processes share the race job's single H100 allocation; there is no dedicated race GPU per team.
-- **Official image:** Python 3.12 and PyTorch 2.6.0 with CUDA 12.4 (the PyTorch `cu124` build).
-- **Action deadline:** The race allows 50 ms of wall-clock time per action request/reply, including transport, worker-side decoding, policy execution and sending the reply. It is not a model-only inference budget and does not include rendering the frame. Grand Prix practice and qualifying use a 100 ms action deadline.
-- **Artifact limits:** The GitHub source tree and the Hugging Face model tree each have a 100 MiB total limit, a 25 MiB per-file limit and a 2,000-file limit.
-- **Startup:** The preflight startup handshake has a 10-second timeout; practice, qualifying and race use 15 seconds. The worker must import the entry point, construct the policy if it is a class, and finish any `load(weights_dir)` before it reports ready. Sandbox provisioning is outside the handshake timer.
-- **Policy I/O:** At each control tick, the worker receives a 320×240 RGB `uint8` frame, speed in m/s, tick and phase, plus previous-frame history when available, four opponent slots, and optional car state, tyre wear and race situation. Return an `Action` with steering in radians and a nonnegative target speed in m/s, plus optional `pit_request` and `pit_compound` fields. See the [full policy contract](SUBMISSION.md).
-- **Practice and submission:** During the [15-minute wall-clock portal practice window](PRACTICE.md#portal-practice), you can replace your [pinned submission](#submission-shape) before the cutoff. The latest entry locks when qualifying starts, and the qualifying grid sets the race start order.
+## Qualify and submit
 
-## Submission shape
+1. Obtain the scoring checkout and follow its setup. Compare Apex with the supplied Rookie/Grand Prix baseline on identical geometry, seeds and camera. Measure valid laps, DNFs, penalties, damage and total race time.
+2. Run wheel-to-wheel trials with pit stops and both compounds. Solo errors and toy laps cannot establish race behavior.
+3. Check full worker round-trip latency on official H100 hardware. The local timer excludes IPC, startup and simulator behavior.
+4. Commit reviewed source, then export an exact pin and separate trained weights:
 
-- The official entry point is `driver:Drive`; `driver:drive` remains available for existing local tools.
-- `driver.py` delegates to `participants.worker_policy.Driver`, which loads a single `grand-prix.weights.npz`, `rookie.weights.npz`, `track.weights.npz`, or `toy.weights.json` from the staged weights directory supplied by the official runner.
-- In the [team garage](https://cognition-grand-prix.vercel.app/garage), submit the GitHub source repository root URL and its full 40-character hexadecimal commit SHA, plus the Hugging Face model repository root URL and its own full 40-character hexadecimal commit SHA.
-- Make both repositories accessible to the organizers. The model repository may be private but must not be gated. The portal verifies the pins after issuing the receipt. Keep trained weights and secrets out of the source repository.
+```sh
+python -m apex.package --weights artifacts/CHOSEN/weights --output artifacts/submission
+```
 
-Read the [practice rules](RULES.md), the [practice guide](PRACTICE.md), and the [policy contract and submission checklist](SUBMISSION.md) before replacing the starter model.
-If you started from a plain export, follow the [local Git pin and intake rehearsal](SUBMISSION.md#local-intake-rehearsal) before publishing anything.
+5. Run `participants.check_submission` in an environment with the organizer scoring modules, against the exported `source` and `weights` directories. See [SUBMISSION.md](SUBMISSION.md) for the Linux offline smoke command. Packaging is **not** the organizer check.
+6. Publish source and a separate Hugging Face model repo. Record both full 40-character commit SHAs, ensure organizer access and submit in the garage. Inspect the receipt and practice telemetry before lock.
 
-## What to change
+The user overview requests public GitHub source. Current upstream instructions also describe private repositories with organizer access; use public source unless the event confirms otherwise. Current [practice instructions](PRACTICE.md) permit replacing pins during the window, unlike the pasted one-submission overview. Confirm the selected round's actual cutoff in the portal.
 
-| File | What to change |
+## Project map
+
+| File | Purpose |
 | --- | --- |
-| [`participants/model.py`](participants/model.py) | Replace the learned model and its factory without changing the practice entry points. |
-| [`participants/cpu_safe_loading_example.py`](participants/cpu_safe_loading_example.py) | Reference judged-worker pattern for loading staged weights onto CPU without startup downloads. |
-| [`participants/train.py`](participants/train.py) | Replace the training routine; the starter fits a small model to steering demonstrations from the toy simulator. |
-| [`participants/config.py`](participants/config.py) | Provisional camera, speed, timestep and lap limit. |
-| [`participants/sim_adapter.py`](participants/sim_adapter.py) | Offline simulator boundary: reset, observation and step. The toy teacher is used only during training. |
+| `driver.py`, `apex/policy.py` | Official ABI adapter and inference |
+| `apex/model.py`, `apex/features.py` | Architecture and transforms |
+| `apex/strategy.py` | Pit planning |
+| `apex/data.py`, `apex/train.py` | Data integrity, splitting and training |
+| `apex/research.py`, `apex/propose.py`, `modal_app.py` | Ablations and follow-ups |
+| `apex/benchmark.py`, `apex/package.py` | Latency and pinned artifacts |
+| `tests/test_apex.py` | Parity, history, leakage, pit and research tests |
+| [COMPETITION_PLAN.md](COMPETITION_PLAN.md) | Priorities and demo evidence |
+
+Starting revision: `b03340c80fa4426d79a4a534d29c8717a916f951` from [the contestant template](https://github.com/Zakee47/cognition-grand-prix-contestant-template).

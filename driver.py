@@ -1,6 +1,5 @@
-"""Default official entry point for the lightweight contestant starter."""
+"""Apex Lab official entry point; stage apex.weights.npz before running."""
 
-from participants.worker_policy import Driver
+from apex.policy import Drive
 
-Drive = Driver
 drive = Drive()

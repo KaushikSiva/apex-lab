@@ -5,3 +5,12 @@ venv/
 .env
 /toy.weights.json
 /weights/
+/artifacts/
+/data/
+/runs/
+*.weights.npz
+*.pt
+*.pth
+.env.*
+!.env.example
+.DS_Store
