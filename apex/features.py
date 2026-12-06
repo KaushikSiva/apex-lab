@@ -9,6 +9,7 @@ RADAR = (("range_m", 30), ("longitudinal_m", 30), ("lateral_m", 30),
          ("track_closing_speed_mps", 8), ("relative_heading_rad", np.pi),
          ("length_m", 1), ("width_m", 1))
 CONTEXT_SIZE = 17 + 4 * 11
+_RADAR_SCALES = np.asarray([scale for _, scale in RADAR], dtype=np.float32)
 MIRROR_INDICES = [17 + slot * 11 + field for slot in range(4) for field in (3, 4, 8)]
 
 
@@ -47,7 +48,10 @@ def context(speed, *, wear=None, situation=None, car_state=None, opponents=(), h
     radar = np.zeros((4, 11), dtype=np.float32)
     for row, reading in zip(radar, opponents or ()):
         if get(reading, "valid", False):
-            row[:] = [1, *(np.clip(get(reading, key, 0) / scale, -1, 1) for key, scale in RADAR)]
+            row[0] = 1
+            np.divide(np.asarray([get(reading, key, 0) for key, _ in RADAR], dtype=np.float32),
+                      _RADAR_SCALES, out=row[1:])
+            np.clip(row[1:], -1, 1, out=row[1:])
     result = np.concatenate((np.asarray(base, dtype=np.float32), radar.ravel()))
     if not np.isfinite(result).all():
         raise ValueError("Nonfinite observation context")

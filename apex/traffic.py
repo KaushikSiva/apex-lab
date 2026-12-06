@@ -40,13 +40,13 @@ def protect_traffic(observation, steering, target_speed):
         overlap_width = own_half_width + half_width
         if x < -overlap_length - .15:
             continue
-        # Yield without steering blindly toward the opposite track edge.
+        # Preserve the driver's road-following turn while yielding. Cancelling
+        # steering beside another car can send us straight through a bend.
         if abs(x) <= overlap_length + .5 and abs(y) <= overlap_width + .35:
             if steering * y > 0:
-                steering = 0.
-                target_speed = min(target_speed, .8 * current)
+                target_speed = 0.
             if abs(y) < overlap_width + .1:
-                target_speed = min(target_speed, .75 * current)
+                target_speed = 0.
         if x < 0:
             continue
         forward = min(x, 4.)

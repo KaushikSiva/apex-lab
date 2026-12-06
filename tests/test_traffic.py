@@ -31,12 +31,28 @@ class TrafficTests(unittest.TestCase):
         ignored.opponents[0]['valid'] = False
         self.assertEqual(protect_traffic(ignored, 0, 8), (0., 8.))
 
-    def test_side_by_side_blocks_turn_toward_neighbor_on_either_side(self):
+    def test_side_by_side_brakes_without_cancelling_road_following_turn(self):
         for side in (-1, 1):
             steer, speed = protect_traffic(obs(0, .5*side), .2*side, 8)
-            self.assertEqual(steer, 0)
-            self.assertLess(speed, 8)
+            self.assertEqual(steer, .2*side)
+            self.assertEqual(speed, 0)
             self.assertEqual(protect_traffic(obs(0, .5*side), -.1*side, 8)[0], -.1*side)
+
+    def test_side_yield_remains_in_curved_lane_in_bicycle_model(self):
+        import math
+        for side in (-1, 1):
+            steer = .15 * side
+            radius = .33 / math.tan(steer)
+            x = y = yaw = 0.
+            speed = 4.
+            for _ in range(200):
+                commanded_steer, target = protect_traffic(obs(0, .5*side, speed=speed), steer, 4.)
+                speed = max(target, speed - 4.5 * .01)
+                x += speed * math.cos(yaw) * .01
+                y += speed * math.sin(yaw) * .01
+                yaw += speed / .33 * math.tan(commanded_steer) * .01
+                self.assertLess(abs(math.hypot(x, y-radius) - abs(radius)), .1)
+            self.assertEqual(speed, 0.)
 
     def test_turn_path_detects_offset_car(self):
         self.assertEqual(protect_traffic(obs(3, 1.2), 0, 8)[1], 8)

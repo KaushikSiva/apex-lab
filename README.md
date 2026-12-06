@@ -2,13 +2,15 @@
 
 A camera-driven racer and an experiment loop for Cognition Grand Prix and the Modal autoresearch track.
 
-**Current status:** The GP5 candidate adds a corner-speed limit to learned controls after Millionaires reported an invalid lap, a wall collision and a GP4 DNF. It retains the ResNet weights after rejecting three weaker alternatives: camera geometry in traffic and two distilled small-model candidates. The learned controller now respects the planner's lateral-acceleration budget and reported grip; it retains the 8 m/s straight cap. On 1,200 recorded Godot traffic frames, this limited 30 dry-grip actions and 184 reduced-grip actions, with identical steering. This is a control-feasibility check, not proof of collision avoidance. See [GP5 selection evidence](benchmarks/gp5-selection-20261206.json).
+**Current status:** The GP6 candidate preserves road-following steering while braking for side-by-side overlap, waits for three clear ticks before leaving the learned traffic controller, and forecasts next-lap tyre wear before choosing a pit stop. It retains the single-frame ResNet-18 weights because both refinement trials failed the validation gate. See [GP6 reliability and pace evidence](benchmarks/gp6-race-reliability-20261206.json).
 
-The selected checkpoint uses the **single-frame ResNet-18 through layer2**, with camera geometry on clear roads, the learned model for traffic or missing road estimates, radar speed limits and persistent pit-service memory. Lateral acceleration and braking planning are capped at 5.5 m/s². All 106 tests pass. A separate Linux check measured traffic-path round-trip p95 at 10.25 ms and maximum at 11.10 ms over 75 actions, with another 75 solo actions below 50 ms. Local tests also recorded timing outliers under concurrent load; neither environment establishes official worker timing. The hidden GP5 circuit, physical traffic/pits, official timeout cause and reported wall incident remain unvalidated.
+The candidate completed ten-lap stints on each public circuit (Spielberg, Silverstone, Spa and Zandvoort): **40 clean laps**, one acknowledged compound change per stint, and no repeated stop after service. It also passed 20 stress laps covering near-edge starts, reduced grip, synthetic steering faults and 320×240 public-camera rendering. A synthetic outside-corner overlap caused the GP5 baseline to collide at Spa; the revised controller completed that case cleanly. These are public CPU-physics checks with synthetic radar and virtual service on the main road, not official races or pit-lane navigation.
 
-The GP5 candidate completed eight paired public laps with unchanged times and zero excursions, followed by eight clean starts near either track edge at 60% physical grip. The latter uses a stricter 99.9% distance gate because the public simulator's normal 90% gate counted one offset start prematurely. All 16 final lap checks had no measured policy calls at or above 50 ms. These are CPU-camera solo checks, not official Godot races; the edge checks did not activate the learned fallback, which is separately exercised by the recorded-frame checks.
+Geometry braking allowance increases from 5.5 to 6.0 m/s² while the lateral limit stays at 5.5 and the speed cap at 8 m/s. Eight development comparisons averaged **1.07% faster**, followed by four fresh-seed comparisons averaging **1.17% faster**, with every candidate lap faster and clean. All **120 tests** pass. On 512 recorded traffic frames with artificial detection dropouts, steering error fell 18.84%; the frames are subsampled and reindexed, so this is not a live-traffic result.
 
-The prior GP4 source `8d95710` was user-confirmed Classified in Q1 (57.890 s) and Q2 (11.980 s), then DNF in the race. Qualifying stage times are not treated as equivalent lap conditions. Car 63 is Millionaires; a separately supplied car 64 disqualification ticker is excluded from this team's results.
+Linux tests configured with one physical CPU measured traffic round-trip p95 of 11.39 ms and maximum of 11.89 ms over 75 actions; another 75 solo actions stayed below 50 ms. Severe CPU throttling produced deadline misses. Allocation cleanup did not establish an end-to-end timing improvement, and the official timeout cause remains unresolved. The submitted GP5 pin is preserved; its hidden circuit is unavailable locally and its official result has not been supplied.
+
+The GP4 source `8d95710` was user-confirmed Classified in Q1 (57.890 s) and Q2 (11.980 s), then DNF with a wall hit and invalid lap reported. No matched raw replay is available to establish the cause. Car 63 is Millionaires; the separately supplied car 64 disqualification ticker is excluded.
 
 ## What is built
 
@@ -138,13 +140,42 @@ Measured with training seeds 0/1 and evaluation seeds 7001/7002:
 
 The Rookie was fit locally on 6,854 original/reflected examples from 800 perturbed poses plus a teacher rollout on each of Spielberg/Spa. It uses the starter's documented map teacher **during training only**, with RGB/speed inputs during driving. These are new-seed checks on training circuits, not unseen-track generalization. Reproduce its local-only training with the [public simulator's Rookie recipe](https://github.com/Zakee47/cognition-grand-prix-sim#install-and-drive), adding `--samples 800` to each `demos` command. Our source defaults to Apex, so test the Rookie with `--entry-point participants.rookie_policy:Driver` and its `rookie.weights.npz` directory.
 
-Current local artifacts: `artifacts/public-practice-baseline/weights/` (Rookie weights), `artifacts/public-practice-rookie-check/comparison.json` (four laps), and `artifacts/public-sim-first-check/` (Apex failures). No model or demonstration files were added to Git. The official-race candidate remains unselected until garage-data training and portal checks.
+Historical local artifacts: `artifacts/public-practice-baseline/weights/` (Rookie weights), `artifacts/public-practice-rookie-check/comparison.json` (four laps), and `artifacts/public-sim-first-check/` (Apex failures). No model or demonstration files were added to Git. The current candidate uses the garage-trained ResNet; these early Rookie checks are not its validation results.
+
+Run a full-distance local stint with estimated tyre wear and an acknowledged virtual service stop:
+
+```sh
+../cognition-grand-prix-sim/.venv/bin/python -m race_tools.stint_probe \
+  --source . --weights artifacts/CHOSEN/weights --track Zandvoort \
+  --laps 10 --output artifacts/zandvoort-stint.json
+```
+
+Use `--scenario side_corner_start --laps 1` for a synthetic side-car overlap near the outside of a corner. These checks use public CPU physics. Pit service happens on the main road, and synthetic radar has no opponent collision body. They do not validate the official pit lane or a multi-car race.
+
+Extract evidence preceding incidents from a downloaded replay, including files compressed with gzip despite a `.json` extension:
+
+```sh
+.venv/bin/python -m race_tools.incident_audit REPLAY \
+  --expected-track Zandvoort --output artifacts/incident-audit.json
+```
+
+The audit separates stage clocks and rejects a mismatched track. Confirm the receipt revision before attributing an incident; aggregate-only reports cannot establish the cause.
 
 ## Run the autonomous improvement loop
 
 `apex.rsi` runs **train → evaluate → propose → retrain → retain improvements** until its time/trial limit or a plateau. It changes bounded training configurations and learned weights. It does not rewrite its own source. Each run snapshots source, records data/weight hashes, preserves every candidate and links follow-up experiments to their parent.
 
 The default adaptive proposer works without API credentials. It uses the current incumbent, validation/recovery error, failed laps and latency failures to propose untried configurations. It tests both ResNet and tiny baselines before adapting epochs, learning rates, augmentation, history, recovery weighting, batch size, seeds and ResNet's speed cap. Each trial starts from the architecture's normal initialization; resume reuses completed trials, not partially written optimizer state.
+
+For bounded refinement of the exported single-frame ResNet on this Mac's MPS device:
+
+```sh
+.venv/bin/python -m apex.refine --data data/expanded-godot-resnet \
+  --initial artifacts/CHOSEN/weights --output artifacts/refinement-NEW \
+  --epochs 8 --max-seconds 600
+```
+
+This restores the folded checkpoint without downloads, verifies Torch/NumPy parity, and keeps unobserved context coefficients frozen. Each epoch is checked on the entire Spa validation set, including traffic and recovery subsets. Only eligible checkpoints are saved; saving does not promote or submit them. The two GP6 refinement trials failed the offline gate, so the published weights were retained.
 
 On your own NVIDIA GPU, with the **raw verified dataset** and full competition scoring environment installed:
 

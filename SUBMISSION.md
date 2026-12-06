@@ -100,8 +100,10 @@ Provide both repository pins:
 
 | Artifact | Repository root | Commit |
 | --- | --- | --- |
-| Policy source | `https://github.com/TEAM/POLICY` | Full 40-character hexadecimal GitHub commit SHA |
-| Weights | `https://huggingface.co/TEAM/WEIGHTS` (a model repository) | Full 40-character hexadecimal Hugging Face commit SHA |
+| Policy source | `https://github.com/KaushikSiva/apex-lab` | Full 40-character hexadecimal GitHub commit SHA from the prepared manifest |
+| Weights | `https://huggingface.co/kaushiksiva/apex-grand-prix-driver` | Full 40-character hexadecimal Hugging Face commit SHA from the prepared manifest |
+
+For a prepared round, copy its four values from `artifacts/submission-gpN-001/paste-fields.txt` (use the actual bundle name). The portal's `TEAM/POLICY` placeholder is an example, not the repository to submit.
 
 Use the root URLs, not file links, branch URLs, tags, or shortened hashes.
 Grant the organizers access to both repositories if private; the Hugging Face

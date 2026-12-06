@@ -50,6 +50,10 @@ def image_pair(frame, previous, temporal=True):
 
 
 class NumpyPolicy:
+    @property
+    def accepts_single_frame(self):
+        return not self.temporal
+
     def __init__(self, directory, *, _prefix=""):
         with np.load(Path(directory) / CHECKPOINT, allow_pickle=False) as archive:
             data = _CheckpointView(archive, _prefix)
@@ -121,14 +125,18 @@ class NumpyPolicy:
         return (1 - fraction) * own + fraction * other
 
     def _predict_single(self, image, features):
-        if image.shape != (HEIGHT, WIDTH, 6) or image.dtype != np.uint8:
+        direct = (not self.member_temporal and image.ndim == 3 and image.shape[-1] == 3
+                  and min(image.shape[:2]) > 0 and image.dtype == np.uint8)
+        if not direct and (image.shape != (HEIGHT, WIDTH, 6) or image.dtype != np.uint8):
             raise ValueError("Expected a 64×96×6 uint8 camera pair")
         if features.shape != (CONTEXT_SIZE,) or not np.isfinite(features).all():
             raise ValueError("Invalid ResNet observation context")
-        current, previous = image[..., :3], image[..., 3:]
+        current, previous = (image, None) if direct else (image[..., :3], image[..., 3:])
         # encode() reuses its output memory; retain current features before a
         # possible second encoding of a noncontiguous previous observation.
-        visual = self.encoder.encode(current, self.weights).copy()
+        visual = self.encoder.encode(current, self.weights)
+        if self.member_temporal:
+            visual = visual.copy()
         self.head_features[:VISION_FEATURES] = visual
         delta = self.head_features[VISION_FEATURES:2 * VISION_FEATURES]
         if not self.member_temporal or not features[12] or np.array_equal(current, previous):
@@ -142,5 +150,6 @@ class NumpyPolicy:
         self.hidden += self.weights["head.0.bias"]
         np.maximum(self.hidden, 0, out=self.hidden)
         result = self.hidden @ self.weights["head.2.weight"] + self.weights["head.2.bias"]
-        self.last_frame, self.last_features = current.copy(), visual
+        if self.member_temporal:
+            self.last_frame, self.last_features = current.copy(), visual
         return result

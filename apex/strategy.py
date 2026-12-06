@@ -1,7 +1,7 @@
 """Observable-state pit scheduling; evaluate in official practice before racing."""
 from .features import get
 from participants.tyre_strategy import (COMPOUNDS, DEFAULT_COMPOUND_SPECS,
-                                        _stint_score, choose_pit_compound)
+                                        _stint_score, _estimate_lap_wear)
 
 
 class PitStrategy:
@@ -15,6 +15,8 @@ class PitStrategy:
         self.stop_served = False
         self.two_satisfied = False
         self.used_compounds = set()
+        self.specs = DEFAULT_COMPOUND_SPECS
+        self.degradation = 1.0
 
     def choose_starting_tyre(self, info):
         self.stop_served = False
@@ -26,9 +28,11 @@ class PitStrategy:
         self.require_two = bool(info.get("mandatory_two_compounds", True))
         self.available = tuple(info.get("available_compounds") or COMPOUNDS)
         specs = info.get("compounds") or DEFAULT_COMPOUND_SPECS
+        self.specs = specs
         start = max(1, int(info.get("pit_window_start_lap", 2)))
         self.pit_end = min(laps - 1, int(info.get("pit_window_end_lap", laps - 1)))
         deg = float(info.get("track_degradation", 1))
+        self.degradation = deg
         candidates = []
         for first in self.available:
             for second in self.available:
@@ -67,21 +71,24 @@ class PitStrategy:
         wear = get(observation, "tyre_wear")
         if wear is None:
             wear = get(get(observation, "car_state"), "tyre_wear", 0) or 0
-        cliff = DEFAULT_COMPOUND_SPECS[current]["cliff_wear"]
+        spec = self.specs[current]
+        cliff = spec["cliff_wear"]
+        degradation = float(get(s, "track_degradation", self.degradation))
+        next_lap_wear = _estimate_lap_wear(current, self.length, degradation, laps, self.specs)
         planned = self.pit_lap if self.pit_lap is not None else max(2, laps // 2)
         last = self.pit_end if self.pit_end is not None else max(2, laps - 1)
         # Request before the last approach, and repeat until the runner acknowledges.
-        due = owed and (lap >= min(planned, max(1, last - 1)) or wear >= cliff - 0.08)
+        approaching_cliff = wear + next_lap_wear >= cliff - .03
+        gap = get(s, "gap_ahead_m")
+        traffic_advance = (gap is not None and 0 < gap < 5 and lap >= max(1, planned - 1)
+                           and wear >= cliff - 2 * next_lap_wear)
+        due = owed and (lap >= min(planned, max(1, last - 1)) or wear >= cliff - 0.08
+                       or approaching_cliff or traffic_advance)
         if not due:
             return False, None
-        compound = choose_pit_compound(current_compound=current, compounds_used=used,
-                                       remaining_laps=max(1, laps - lap),
-                                       track_degradation=get(s, "track_degradation", 1),
-                                       total_laps=laps, track_length_m=self.length,
-                                       two_compound_satisfied=two_done or not self.require_two)
-        if compound not in self.available:
-            choices = [c for c in self.available if not self.require_two or two_done or c not in used]
-            if not choices:
-                return False, None
-            compound = choices[0]
+        choices = [c for c in self.available if not self.require_two or two_done or c not in used]
+        if not choices:
+            return False, None
+        compound = max(choices, key=lambda c: _stint_score(c, max(1, laps-lap), self.length,
+                                                        degradation, laps, self.specs))
         return True, compound

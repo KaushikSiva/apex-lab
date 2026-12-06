@@ -7,12 +7,14 @@ from .features import context, get
 from .runtime import load_runtime
 from .strategy import PitStrategy
 from .traffic import protect_traffic
+from .routing import TrafficLatch
 
 
 class Drive:
     def __init__(self):
         self.model = None
         self.strategy = PitStrategy()
+        self.traffic_latch = TrafficLatch()
 
     def load(self, weights_dir):
         if weights_dir is None:
@@ -21,11 +23,12 @@ class Drive:
         # Keep straight-line pace while adding margin after GP4's invalid laps.
         parameters = dict(getattr(self.model, "geometry_parameters", {}))
         parameters["lateral_accel"] = min(parameters.get("lateral_accel", 4.2), 5.5)
-        parameters["braking"] = min(parameters.get("braking", 3.4), 5.5)
+        parameters["braking"] = min(parameters.get("braking", 3.4), 6.0)
         parameters["reaction_s"] = max(parameters.get("reaction_s", .25), .25)
         parameters["brake_margin"] = max(parameters.get("brake_margin", .6), .5)
         self.model.geometry_parameters = parameters
         self.strategy = PitStrategy()
+        self.traffic_latch.reset()
         # Warm the inference path before control begins.
         frame = np.zeros((240, 320, 3), dtype=np.uint8)
         self.model.predict(self.image_pair(frame, None, self.model.temporal), context(0))
@@ -41,6 +44,7 @@ class Drive:
                     **getattr(self.model, "geometry_parameters", {}))
 
     def choose_starting_tyre(self, race_info):
+        self.traffic_latch.reset()
         return self.strategy.choose_starting_tyre(race_info)
 
     @staticmethod
@@ -66,9 +70,7 @@ class Drive:
         fraction = getattr(self.model, "geometry_steer_fraction", 0)
         speed_fraction = getattr(self.model, "geometry_speed_fraction", 0)
         strike_factor = self.strike_speed_factor(observation)
-        ahead = any(get(reading, "valid", False) and 0.2 < get(reading, "longitudinal_m", 0) <= 25
-                    and abs(get(reading, "lateral_m", 0)) <= 3.5
-                    for reading in (get(observation, "opponents", ()) or ()))
+        ahead = self.traffic_latch.update(observation)
         geometric = None
         if (fraction or speed_fraction) and not ahead:
             steer, planned_speed, confident = self.geometry_plan(get(observation, "frame"),
@@ -82,7 +84,8 @@ class Drive:
                         min(getattr(self.model, "speed_cap", 8), geometric[1]) * strike_factor)
                     return steer, speed, pit, compound
         previous = get(observation, "previous_frame") if self.model.temporal else None
-        image = self.image_pair(get(observation, "frame"), previous, self.model.temporal)
+        image = (get(observation, "frame") if getattr(self.model, "accepts_single_frame", False)
+                 else self.image_pair(get(observation, "frame"), previous, self.model.temporal))
         features = context(get(observation, "speed_mps"), wear=get(observation, "tyre_wear"),
                            situation=get(observation, "situation"), car_state=get(observation, "car_state"),
                            opponents=get(observation, "opponents", ()), history=previous is not None)

@@ -203,6 +203,30 @@ class ResNetTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "exactly one"):
                 load_runtime(directory)
 
+    def test_direct_single_frame_matches_camera_pair_without_history_cache(self):
+        with TemporaryDirectory() as directory:
+            save(self.model, directory, temporal=False)
+            runtime = NumpyPolicy(directory)
+            self.assertTrue(runtime.accepts_single_frame)
+            for frame in (self.frames[0], np.zeros((120,160,3), np.uint8),
+                          np.full((240,320,3), 123, np.uint8)):
+                features = context(4)
+                paired = runtime.predict(image_pair(frame, None, False), features).copy()
+                np.testing.assert_allclose(runtime.predict(frame, features), paired, atol=3e-6, rtol=3e-5)
+                self.assertIsNone(runtime.last_frame)
+
+    def test_refinement_restore_and_export_preserve_static_predictions(self):
+        from apex.refine import restore, export
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            save(self.model, root/'original', temporal=False)
+            restored, metadata = restore(root/'original')
+            export(restored, metadata, root/'restored')
+            first, second = NumpyPolicy(root/'original'), NumpyPolicy(root/'restored')
+            for frame in self.frames[:2]:
+                np.testing.assert_allclose(first.predict(frame, context(4)),
+                                           second.predict(frame, context(4)), atol=3e-6, rtol=3e-5)
+
     def test_training_stages_freeze_early_layers_and_batchnorm(self):
         model = DrivingNet(pretrained=False)
         for finetune in (False, True):

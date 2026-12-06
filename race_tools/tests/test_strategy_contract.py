@@ -79,6 +79,32 @@ class RaceStrategyContractTests(unittest.TestCase):
         strategy.choose_starting_tyre(dict(total_laps=10))
         self.assertTrue(strategy.decide(observation())[0])
 
+    def test_forecasts_cliff_before_waiting_another_complete_lap(self):
+        strategy = PitStrategy()
+        strategy.choose_starting_tyre(dict(total_laps=10, track_length_m=560))
+        strategy.pit_lap = 7
+        obs = observation(lap=3, tyre_compound="soft")
+        obs.tyre_wear = .45
+        self.assertTrue(strategy.decide(obs)[0])
+
+    def test_custom_compound_specs_apply_to_replacement_selection(self):
+        from participants.tyre_strategy import DEFAULT_COMPOUND_SPECS
+        specs = {name:dict(spec) for name,spec in DEFAULT_COMPOUND_SPECS.items()}
+        specs['hard'].update(peak_grip=.1, worn_grip=.1)
+        specs['medium'].update(peak_grip=1., worn_grip=.95, wear_rate=.1)
+        strategy = PitStrategy()
+        strategy.choose_starting_tyre(dict(compounds=specs))
+        request, compound = strategy.decide(observation(tyre_compound="soft"))
+        self.assertTrue(request)
+        self.assertEqual(compound, "medium")
+
+    def test_forecast_cannot_repeat_an_already_served_stop(self):
+        strategy = PitStrategy()
+        strategy.choose_starting_tyre(dict(total_laps=10, track_length_m=560))
+        obs = observation(mandatory_stop_served=True, two_compound_satisfied=True)
+        obs.tyre_wear = .95
+        self.assertFalse(strategy.decide(obs)[0])
+
 
 if __name__ == "__main__":
     unittest.main()
