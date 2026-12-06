@@ -18,6 +18,8 @@ A camera-driven racer and an experiment loop for Cognition Grand Prix and the Mo
 
 The original template instructions are preserved in [STARTER.md](STARTER.md). Its toy baseline still runs as `python -m participants.selftest`. `driver:Drive` selects the architecture from the staged checkpoint: `apex.weights.npz` for the tiny CNN or `apex-resnet.weights.npz` for the ResNet challenger. Stage exactly one; ambiguous directories are rejected. Both use the same pit controller.
 
+The latest GP1 controller refinement averaged **49.045 s versus 58.685 s** for the previous published configuration on four paired Spielberg camera seeds: **16.43% faster**, all clean, with no policy calls at or above 50 ms. A separate 320×240 public-camera probe completed in 49.13 s. Both checks use the public CPU renderer, not official Godot practice. See [the measured comparison](benchmarks/gp1-refined-20261205.json). The controller uses a 0.05 s reaction allowance, no extra braking-distance margin, and a 2.2 m lookahead cap; target speed remains capped at 8 m/s. These settings are checkpoint metadata, with bounded validation shared by export and inference. Previous published revisions retain their original behavior.
+
 ## Run locally
 
 ```sh

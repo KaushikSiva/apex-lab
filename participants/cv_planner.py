@@ -80,7 +80,8 @@ def _centerline(frame: np.ndarray, calibration=()) -> tuple[np.ndarray, np.ndarr
 
 
 def _target_speed(x: np.ndarray, y: np.ndarray, current_speed: float, *,
-                  max_speed=_MAX_SPEED, lateral_accel=_LATERAL_ACCEL, braking=_BRAKING) -> float:
+                  max_speed=_MAX_SPEED, lateral_accel=_LATERAL_ACCEL, braking=_BRAKING,
+                  reaction_s=_REACTION_S, brake_margin=.6) -> float:
     # Curvature from triples of projected centers spaced one metre apart.
     dx = np.diff(x[::4])
     dy = np.diff(y[::4])
@@ -90,24 +91,26 @@ def _target_speed(x: np.ndarray, y: np.ndarray, current_speed: float, *,
     limits = np.sqrt(lateral_accel / np.maximum(curvature, 1e-4))
     distance = np.r_[x[::4][1:-1], x[-1]]
     limits = np.r_[limits, 1.6 if x[-1] < _DISTANCES[-1] else max_speed]
-    available = np.maximum(0.0, distance - max(0.0, current_speed) * _REACTION_S - 0.6)
+    available = np.maximum(0.0, distance - max(0.0, current_speed) * reaction_s - brake_margin)
     return float(min(max_speed, np.min(np.sqrt(limits**2 + 2 * braking * available))))
 
 
 def plan(frame, current_speed, calibration=(), *, min_distance=2.5,
-         max_speed=_MAX_SPEED, lateral_accel=_LATERAL_ACCEL, braking=_BRAKING):
+         max_speed=_MAX_SPEED, lateral_accel=_LATERAL_ACCEL, braking=_BRAKING,
+         reaction_s=_REACTION_S, brake_margin=.6,
+         lookahead_base=.9, lookahead_gain=.16, lookahead_max=1.75):
     """Pure NumPy controls and visibility gate, without simulator imports."""
     x, y = _centerline(frame, calibration)
     if not len(x):
         return 0.0, 0.0, False
-    lookahead = np.clip(0.90 + 0.16 * current_speed, 1.0, 1.75)
+    lookahead = np.clip(lookahead_base + lookahead_gain * current_speed, 1.0, lookahead_max)
     forward = min(lookahead, x[-1])
     lateral = float(np.interp(forward, x, y))
     curvature = 2 * lateral / (forward**2 + lateral**2)
     steer = float(np.clip(math.atan(0.33 * curvature), -0.4, 0.4))
     local_limit = math.sqrt(lateral_accel / max(abs(curvature), 1e-4))
     speed = min(local_limit, _target_speed(x, y, current_speed, max_speed=max_speed,
-                                         lateral_accel=lateral_accel, braking=braking))
+        lateral_accel=lateral_accel, braking=braking, reaction_s=reaction_s, brake_margin=brake_margin))
     return steer, speed, bool(x[-1] >= min_distance)
 
 

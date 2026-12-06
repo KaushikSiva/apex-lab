@@ -9,6 +9,7 @@ from participants.pretrained_policy import (
     weight_shapes as starter_shapes,
 )
 from .features import CONTEXT_SIZE
+from .geometry_config import PARAMETERS, validate as validate_geometry
 
 CHECKPOINT = "apex-resnet.weights.npz"
 FORMAT = "apex-resnet18-layer2-temporal-v1"
@@ -57,14 +58,8 @@ class NumpyPolicy:
             self.geometry_min_distance = float(data["geometry_min_distance"].item()) if "geometry_min_distance" in data else 2.5
             if not 1 <= self.geometry_min_distance <= 10:
                 raise ValueError("Invalid camera geometry visibility distance")
-            self.geometry_parameters = {}
-            for key, default, low, high in (("max_speed", 6.8, 1, 8),
-                                            ("lateral_accel", 4.2, 1, 8), ("braking", 3.4, 1, 8)):
-                field = "geometry_" + key
-                value = float(data[field].item()) if field in data else default
-                if not low <= value <= high:
-                    raise ValueError(f"Invalid geometry {key}")
-                self.geometry_parameters[key] = value
+            self.geometry_parameters = validate_geometry({key: data["geometry_" + key].item()
+                for key in PARAMETERS if "geometry_" + key in data})
             self.weights = {}
             for name, shape in weight_shapes().items():
                 value = data[name]

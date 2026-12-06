@@ -9,6 +9,7 @@ import numpy as np
 from apex.data import dataset_split, digest
 from apex.features import CONTEXT_SIZE, context
 from apex.runtime import load_runtime
+from apex.geometry_config import PARAMETERS, validate as validate_geometry
 
 
 def export(dataset, source, output, validation_track="Spa", geometry_fraction=None, geometry_speed_fraction=None,
@@ -20,9 +21,7 @@ def export(dataset, source, output, validation_track="Spa", geometry_fraction=No
     if not 1 <= geometry_min_distance <= 10:
         raise ValueError("Geometry visibility must be in [1, 10] metres")
     geometry_parameters = geometry_parameters or {}
-    if (set(geometry_parameters) - {"max_speed", "lateral_accel", "braking"}
-            or any(not 1 <= value <= 8 for value in geometry_parameters.values())):
-        raise ValueError("Geometry speed/acceleration/braking parameters must be in [1, 8]")
+    validate_geometry(geometry_parameters)
     groups, provenance = dataset_split(dataset, validation_track)
     # This transformation is only justified when all training contexts are absent.
     for path in groups["train"]:
@@ -89,12 +88,12 @@ def main():
     parser.add_argument("--geometry-fraction", type=float)
     parser.add_argument("--geometry-speed-fraction", type=float)
     parser.add_argument("--geometry-min-distance", type=float, default=2.5)
-    for name in ("max-speed", "lateral-accel", "braking"):
-        parser.add_argument("--geometry-" + name, type=float)
+    for name in PARAMETERS:
+        parser.add_argument("--geometry-" + name.replace("_", "-"), type=float)
     args = parser.parse_args()
     print(json.dumps(export(args.data, args.weights, args.output, args.validation_track,
                             args.geometry_fraction, args.geometry_speed_fraction, args.geometry_min_distance,
-                            {name: getattr(args, "geometry_" + name) for name in ("max_speed", "lateral_accel", "braking")
+                            {name: getattr(args, "geometry_" + name) for name in PARAMETERS
                              if getattr(args, "geometry_" + name) is not None}), indent=2))
 
 

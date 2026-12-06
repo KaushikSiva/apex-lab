@@ -1,0 +1,274 @@
+{
+  "scope": "public_cpu_camera_practice_only",
+  "winner": "refined",
+  "previous_mean_lap_s": 58.685,
+  "refined_mean_lap_s": 49.045,
+  "improvement_percent": 16.426684842804807,
+  "runtime_sha256": {
+    "driver.py": "107ece421ef88ee184c5176ccc54f54f81112db5bac6835e94a5e589385f9f85",
+    "apex/policy.py": "d84c83c65229683311825c42dfb3f492fc187befa4fbc107708745f24ae7dfba",
+    "apex/resnet_numpy.py": "5e3e2f219b391b0781be25e499f5101b84bba8a274fbca2277b59ef890bfa8d1",
+    "apex/geometry_config.py": "6e4915ce06860bf57b4a1cb97a6e55e33c210ec9b08cf0f4f78a1c7764dbe4cb",
+    "apex/features.py": "543d9e2e81f3c2ef1e7ba1109277afee0c8c1b495941414b876567666d93c624",
+    "apex/runtime.py": "b61713901190f3653eeaf97a5ff661c853a852e205622f083b90272a7194df88",
+    "apex/strategy.py": "1bfa4db587df780db1d67155122f046395fcf366e3ac74734c94256524cd786c",
+    "participants/cv_planner.py": "8f02048e6bea2711d2f311b880a9d03cb7541fe9a76ebdef7832a971256596e1",
+    "participants/pretrained_policy.py": "7f8ca96875f0f772db00bb05ccaca8d64fdb27cd9aa90b1ed3b1a88d7634371a",
+    "participants/tyre_strategy.py": "a64e1a7be332328572cfd052ef95f3b8192f19f3abfd96eec5d1edda2e0de308"
+  },
+  "cases": [
+    {
+      "candidate": "previous",
+      "track": "Spielberg",
+      "seed": 13001,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 58.48,
+        "sim_time_s": 58.48,
+        "track_limit_excursions": 0,
+        "progress_m": 343.062,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 1170,
+        "errors": 0,
+        "p50_ms": 1.841104,
+        "p99_ms": 2.3076477900000003,
+        "max_ms": 3.387625,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "refined",
+      "track": "Spielberg",
+      "seed": 13001,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 48.96,
+        "sim_time_s": 48.96,
+        "track_limit_excursions": 0,
+        "progress_m": 343.068,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 980,
+        "errors": 0,
+        "p50_ms": 1.8198545,
+        "p99_ms": 2.28502804,
+        "max_ms": 2.815,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "refined",
+      "track": "Spielberg",
+      "seed": 13002,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 49.13,
+        "sim_time_s": 49.13,
+        "track_limit_excursions": 0,
+        "progress_m": 343.008,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 983,
+        "errors": 0,
+        "p50_ms": 1.650708,
+        "p99_ms": 3.2589569399999982,
+        "max_ms": 5.649833,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "previous",
+      "track": "Spielberg",
+      "seed": 13002,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 58.56,
+        "sim_time_s": 58.56,
+        "track_limit_excursions": 0,
+        "progress_m": 343.056,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 1172,
+        "errors": 0,
+        "p50_ms": 1.2915205,
+        "p99_ms": 1.6385771399999998,
+        "max_ms": 7.175125,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "previous",
+      "track": "Spielberg",
+      "seed": 13003,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 58.73,
+        "sim_time_s": 58.73,
+        "track_limit_excursions": 0,
+        "progress_m": 343.033,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 1175,
+        "errors": 0,
+        "p50_ms": 1.408125,
+        "p99_ms": 2.19203892,
+        "max_ms": 4.634292,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "refined",
+      "track": "Spielberg",
+      "seed": 13003,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 48.96,
+        "sim_time_s": 48.96,
+        "track_limit_excursions": 0,
+        "progress_m": 343.068,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 980,
+        "errors": 0,
+        "p50_ms": 1.3576665,
+        "p99_ms": 2.3873894300000003,
+        "max_ms": 6.567542,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "refined",
+      "track": "Spielberg",
+      "seed": 13004,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 49.13,
+        "sim_time_s": 49.13,
+        "track_limit_excursions": 0,
+        "progress_m": 343.008,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 983,
+        "errors": 0,
+        "p50_ms": 1.355417,
+        "p99_ms": 1.5767345,
+        "max_ms": 1.646083,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "previous",
+      "track": "Spielberg",
+      "seed": 13004,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 58.97,
+        "sim_time_s": 58.97,
+        "track_limit_excursions": 0,
+        "progress_m": 343.029,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 1180,
+        "errors": 0,
+        "p50_ms": 1.3645,
+        "p99_ms": 1.64406568,
+        "max_ms": 1.68275,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    }
+  ],
+  "resolution_stress": {
+    "camera_shape": [
+      240,
+      320,
+      3
+    ],
+    "result": {
+      "track": "Spielberg",
+      "valid": true,
+      "reason": "completed",
+      "laps": 1,
+      "lap_time_s": 49.13,
+      "sim_time_s": 49.13,
+      "track_limit_excursions": 0,
+      "progress_m": 343.022,
+      "track_length_m": 343.323
+    },
+    "latency": {
+      "steps": 983,
+      "p99_ms": 3.0301326199999994,
+      "max_ms": 7.810667,
+      "over_50ms": 0,
+      "includes_serialization_ipc": false
+    },
+    "passed": true,
+    "note": "Same public CPU renderer at a new resolution; not Godot."
+  },
+  "competition_camera_validated": false,
+  "official_submission_validated": false
+}
