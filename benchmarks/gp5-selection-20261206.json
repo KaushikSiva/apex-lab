@@ -1,0 +1,1332 @@
+{
+  "scope": "GP5 learned corner-speed mitigation; local validation complete, official hidden circuit and wall incident not reproduced",
+  "decision": "Publish learned curvature/grip speed envelope; retain ResNet weights and clear-road planner; alternatives rejected",
+  "base_source_commit": "8d95710286a1b9d64b6730dfdcd91996d73cc1d6",
+  "weights_file_sha256": "e577138afe376576dab40a4381e086c2872c6c507fa2b9cac27f9036f07cf72a",
+  "weights_commit_unchanged": "69cc6e77a5c852b38a2b8b8cad24db6b769c5993",
+  "official_GP4_user_report": {
+    "team": "Millionaires",
+    "car_number": 63,
+    "code_revision": "8d95710286a1b9d64b6730dfdcd91996d73cc1d6",
+    "Q1": {
+      "status": "Classified",
+      "best_lap_s": 57.89
+    },
+    "Q2": {
+      "status": "Classified",
+      "best_lap_s": 11.98
+    },
+    "stage_conditions_equivalent": null,
+    "race_result_known": true,
+    "note": "Car 64 disqualification ticker excluded; user confirmed their car is 63",
+    "race": {
+      "status": "DNF",
+      "wall_contact_observed": true,
+      "invalid_lap_observed": true,
+      "worker_failure_reason_unknown": true
+    }
+  },
+  "public_simulator": {
+    "package": "cognition-grand-prix-sim",
+    "version": "0.1.0",
+    "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+    "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+    "camera_shape": [
+      120,
+      160,
+      3
+    ],
+    "camera_backend": "public_cpu",
+    "godot_camera": false,
+    "opponents": false,
+    "pit_stops": false,
+    "tyre_strategy": false
+  },
+  "distillation_trials": [
+    {
+      "kind": "teacher_distillation_candidate_not_promoted",
+      "teacher_metrics": {
+        "steering_mae_rad": 0.03162110969424248,
+        "speed_mae_mps": 0.7386184334754944,
+        "selection_score": 0.08569003641605377
+      },
+      "best_selection_score": 0.10419001430273056,
+      "training_seconds": 123.81985729200096,
+      "train_circuits": [
+        "Spielberg",
+        "Silverstone"
+      ],
+      "validation_circuit": "Spa",
+      "Zandvoort_used_for_training": false,
+      "manifest_sha256": "49770a5b29e553a9a1e4efa6ac0720e65360e04befba469e8f932b689ee24f50",
+      "initial_weights_sha256": "2a687264c7e3fb1e9dcf26e00062b2bcd90c0e273bc1547eeac0f62413c4745f",
+      "teacher_weights_sha256": "e577138afe376576dab40a4381e086c2872c6c507fa2b9cac27f9036f07cf72a",
+      "student_weights_sha256": "1a09914aeebe7662fb3cc884ab1f67ef8d9e29e0c36d87bd2d5990951501c9ba",
+      "target_mix": {
+        "teacher": 0.75,
+        "expert": 0.25
+      },
+      "promoted": false,
+      "reason": "Higher validation and traffic steering error than retained ResNet"
+    },
+    {
+      "kind": "teacher_distillation_candidate_not_promoted",
+      "teacher_metrics": {
+        "steering_mae_rad": 0.03162110969424248,
+        "speed_mae_mps": 0.7386184334754944,
+        "selection_score": 0.08569003641605377
+      },
+      "best_selection_score": 0.09629635512828827,
+      "training_seconds": 186.5715168339957,
+      "train_circuits": [
+        "Spielberg",
+        "Silverstone"
+      ],
+      "validation_circuit": "Spa",
+      "Zandvoort_used_for_training": false,
+      "manifest_sha256": "49770a5b29e553a9a1e4efa6ac0720e65360e04befba469e8f932b689ee24f50",
+      "initial_weights_sha256": "1a09914aeebe7662fb3cc884ab1f67ef8d9e29e0c36d87bd2d5990951501c9ba",
+      "teacher_weights_sha256": "e577138afe376576dab40a4381e086c2872c6c507fa2b9cac27f9036f07cf72a",
+      "student_weights_sha256": "41621fe336ae6a1b9a00ec636114597166a6d52a32d88b9d1072a6b99d741067",
+      "target_mix": {
+        "teacher": 0.75,
+        "expert": 0.25
+      },
+      "promoted": false,
+      "reason": "Higher validation and traffic steering error than retained ResNet"
+    }
+  ],
+  "recorded_traffic_comparison": {
+    "samples": 1200,
+    "sampling": "100 frames from each race_grid, race_godot and race_traffic_tyrewear shard on each of four public tracks",
+    "radar": "Synthetic car at longitudinal 5 m, lateral 0 m; original datasets have no radar",
+    "metric": "Steering MAE relative to recorded expert; not live traffic safety",
+    "per_track": {
+      "Spielberg": {
+        "old": 0.022080481047293384,
+        "tiny": 0.03818032529228124,
+        "tiny_refined": 0.027504992132999177
+      },
+      "Silverstone": {
+        "old": 0.028632951245138732,
+        "tiny": 0.05192104163174614,
+        "tiny_refined": 0.034323737966017995
+      },
+      "Spa": {
+        "old": 0.03138535878980595,
+        "tiny": 0.055496320864216006,
+        "tiny_refined": 0.04501036876016466
+      },
+      "Zandvoort": {
+        "old": 0.03860905851513962,
+        "tiny": 0.06818595424800454,
+        "tiny_refined": 0.04406307377711831
+      },
+      "all": {
+        "old": 0.030176962399344424,
+        "tiny": 0.053445910509061986,
+        "tiny_refined": 0.03772554315907504
+      }
+    },
+    "promoted": false
+  },
+  "camera_first_rejected": {
+    "samples": 1200,
+    "summary": {
+      "Spielberg": {
+        "old": {
+          "steering_mae_rad": 0.022080481047293384,
+          "steering_p95_error_rad": 0.11015399671159688
+        },
+        "camera_first": {
+          "steering_mae_rad": 0.07328142588447208,
+          "steering_p95_error_rad": 0.1416952678363184
+        }
+      },
+      "Silverstone": {
+        "old": {
+          "steering_mae_rad": 0.028632951245138732,
+          "steering_p95_error_rad": 0.11197406193241483
+        },
+        "camera_first": {
+          "steering_mae_rad": 0.09698911393769949,
+          "steering_p95_error_rad": 0.18034187139197796
+        }
+      },
+      "Spa": {
+        "old": {
+          "steering_mae_rad": 0.03138535878980595,
+          "steering_p95_error_rad": 0.11113112608436501
+        },
+        "camera_first": {
+          "steering_mae_rad": 0.06445511659340103,
+          "steering_p95_error_rad": 0.12731829843996045
+        }
+      },
+      "Zandvoort": {
+        "old": {
+          "steering_mae_rad": 0.03860905851513962,
+          "steering_p95_error_rad": 0.11217516139149666
+        },
+        "camera_first": {
+          "steering_mae_rad": 0.08831599866662687,
+          "steering_p95_error_rad": 0.19923047812736383
+        }
+      },
+      "all": {
+        "old": {
+          "steering_mae_rad": 0.030176962399344424,
+          "steering_p95_error_rad": 0.11217516139149664
+        },
+        "camera_first": {
+          "steering_mae_rad": 0.08076041377054986,
+          "steering_p95_error_rad": 0.16334064043709248
+        }
+      }
+    },
+    "latency_p95_ms": {
+      "old": 1.0370184,
+      "camera_first": 0.5478086499999999
+    },
+    "scope": "recorded_Godot_traffic_steering_comparison_synthetic_radar_not_live_race"
+  },
+  "cpu_budget_probe": {
+    "one_physical_cpu": {
+      "requested_physical_cpu_and_hard_cap": 1,
+      "cases": {
+        "real_godot_solo": {
+          "roundtrip_ms": {
+            "p50_ms": 5.059712,
+            "p95_ms": 6.1686267,
+            "max_ms": 6.85982
+          },
+          "controls_wall_ms": {
+            "p50_ms": 1.091712,
+            "p95_ms": 1.3830886,
+            "max_ms": 1.938532
+          },
+          "over_50ms": 0,
+          "calls": 75,
+          "neural_calls": 0
+        },
+        "real_godot_with_synthetic_radar": {
+          "roundtrip_ms": {
+            "p50_ms": 9.379617,
+            "p95_ms": 10.602032399999999,
+            "max_ms": 12.754798
+          },
+          "controls_wall_ms": {
+            "p50_ms": 6.168849,
+            "p95_ms": 7.074635499999999,
+            "max_ms": 8.481764
+          },
+          "over_50ms": 0,
+          "calls": 75,
+          "neural_calls": 75
+        }
+      }
+    },
+    "one_eighth_physical_cpu": {
+      "requested_physical_cpu_and_hard_cap": 0.125,
+      "cases": {
+        "real_godot_solo": {
+          "roundtrip_ms": {
+            "p50_ms": 4.095249,
+            "p95_ms": 4.729445999999999,
+            "max_ms": 45.43511
+          },
+          "controls_wall_ms": {
+            "p50_ms": 1.02726,
+            "p95_ms": 1.13083,
+            "max_ms": 38.0869
+          },
+          "over_50ms": 0,
+          "calls": 75,
+          "neural_calls": 0
+        },
+        "real_godot_with_synthetic_radar": {
+          "roundtrip_ms": {
+            "p50_ms": 53.115448,
+            "p95_ms": 98.8018417,
+            "max_ms": 99.506328
+          },
+          "controls_wall_ms": {
+            "p50_ms": 6.21156,
+            "p95_ms": 96.083888,
+            "max_ms": 96.838998
+          },
+          "over_50ms": 46,
+          "calls": 75,
+          "neural_calls": 75
+        }
+      }
+    }
+  },
+  "cpu_probe_caveat": "Custom Linux JSON/base64 subprocess at 20 Hz, NumPy 2.3.5. Official CPU allocation is unknown; severe cap is not an identified cause of earlier official timeouts.",
+  "local_timing_caveat": "Lap measurements exclude serialization, IPC and rendering; simulator does not enforce deadline.",
+  "official_GP5_accepted": false,
+  "official_hidden_track_validated": false,
+  "official_timeout_resolved": false,
+  "physical_pits_traffic_validated": false,
+  "schedule": {
+    "opens_utc": "2026-12-06T19:30:00Z",
+    "cutoff_utc": "2026-12-06T20:00:00Z",
+    "cutoff_source": "User confirmation",
+    "schedule_source": "https://cognition-grand-prix.vercel.app/race-schedule.json"
+  },
+  "local_artifact_digests": {
+    "gp5-four-track-baseline/comparison.json": "d1e84bf4038a479d152ec82193b957d6bc601c7500bf85938f5c7780c45e8432",
+    "gp5-stress-check.json": "ff363c2b3f60db7ed950fdddd54ae8cd26d79e76bc11835b0371148fe47e5f13",
+    "gp5_stress_probe.py": "55075b1533ea97450e3a3b50266cc938c159224728dacd5551b9c8dee757faa8",
+    "gp5_cpu_quota_probe.py": "4d104db4a207c6d47498a6c8f328b388019825c16bd0756a6f68164d9387beff",
+    "gp5-cpu-quota-probe.json": "afac72eaf0ea2c09f03fb2584ce80b87a61bb65eb91fed5650e5cc22fd87c6b3",
+    "gp5-tiny-002-traffic-comparison.json": "a90511fcdb8111c4551e62fb0cd1cb0459a26ba14c21ddcca14068f4c1183dfa",
+    "gp5-camera-first-godot-comparison.json": "61bb122ac14461894a4fd9ba2aac8ff5d6acb8843aeb1608ead4f8226b628da2",
+    "gp5_distill_tiny.py": "7e970fddbc15e7cec8741292f47d4e1a8710a86e1949f27cdae32f4a5479b1c5",
+    "gp5_distill_tiny_002.py": "3ff892710362d7f1d6a201f1d8574744f0d759ece829e34c08b61259c4fed55b",
+    "gp5-resolution-spielberg.json": "88dd3d10271977d9704b7eac4d16a2338c8f4f76107c3ebebfac60a800e94381",
+    "gp5-resolution-spa.json": "bb648d334597b9458ac211e0d8de846ec43fe21a929e22794951e71442cd9749",
+    "gp5-corner-guard-four-tracks/comparison.json": "663058bdfbd71649ce8d8e14e310885110ac1bf10b6a08e20a73f75d74195234",
+    "gp5-edge-recovery-probe.json": "9d218e208e680b0aa91cd11a8f732645c4701ca799fd0340230de374c84887e9",
+    "gp5-edge-recovery-strict-probe.json": "4d727a3665979de8243a47bda56c655db44ff530f22a8a8fa6619565e6fd2552",
+    "gp5_edge_recovery_strict_probe.py": "652df4803a20e89f539fd34a7135af2f0502e0b6c99a5501844e61f769922c0f",
+    "gp5-guard-godot-probe.json": "eaf481261a52951c252f820a2b7def93c1f95c3383a23cf5a02b14df654e89f5",
+    "gp5_guard_godot_probe.py": "646b1e632fab7905bd01664dab13944f210b249e83a9bff13478b47d713a6b7b",
+    "gp5-guard-linux-probe.json": "27c4ec007e3f534cb9baa5552b2361ffc850b5a311253e2ab5a1fad97a2f5992",
+    "gp5_guard_linux_probe.py": "7f49c303f25c30be458001a3342f7c1164f703b3272b727e8a8d3d6379e635a9",
+    "gp5-tests-final.log": "ae82445cfc3e5a7f0ced6ff57108aa03136f8c738907615ba893442f53bc24a8",
+    "gp5-race-tools-tests.log": "a51cca51f63c470878945ca570b2fdebf1b16314610a144a2f53701aeed6bcd5"
+  },
+  "baseline_runtime_sha256": {
+    "driver.py": "107ece421ef88ee184c5176ccc54f54f81112db5bac6835e94a5e589385f9f85",
+    "apex/policy.py": "291c0422c9cf84e7ad2cffdb09907f14ad7a0c7e08fd2d2728a0f6a9d684f80b",
+    "apex/resnet_numpy.py": "37b978e29a58946a2b7f6986d1e43f2a3019331b70788ad7acd52013822e912b",
+    "apex/geometry_config.py": "08aea3086812f0efce349a8224427732c29a5c20d0fa09876e27b1d2464bd0ab",
+    "apex/features.py": "543d9e2e81f3c2ef1e7ba1109277afee0c8c1b495941414b876567666d93c624",
+    "apex/runtime.py": "b61713901190f3653eeaf97a5ff661c853a852e205622f083b90272a7194df88",
+    "apex/strategy.py": "92df424f5ccba088edc43e0fa2109a6b703305a7dca6081cf1414fa948042559",
+    "participants/cv_planner.py": "3ebbeddaa193ac7756b8e807a0d33ce3a257cdb8134bf59e0f8ec70888fb6949",
+    "participants/pretrained_policy.py": "528faa8a606e4e27f7cb9e3b8c80a86ed0b37949f319de4fd55b1d1a59a02668",
+    "participants/tyre_strategy.py": "a64e1a7be332328572cfd052ef95f3b8192f19f3abfd96eec5d1edda2e0de308",
+    "apex/traffic.py": "f2b9b8503df33568e6d61962b87bf2cf26240600e2c1e7ec73debe45eb2772d7",
+    "requirements.txt": "99f43573522565d7c480efd1f954892948033915df6a4e685327e995d3396eb6"
+  },
+  "baseline_clean_local_laps": 14,
+  "baseline_nominal_laps": [
+    {
+      "track": "Spielberg",
+      "seed": 55001,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 65.75,
+        "sim_time_s": 65.75,
+        "track_limit_excursions": 0,
+        "progress_m": 343.007,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 1315,
+        "errors": 0,
+        "p50_ms": 0.498959,
+        "p99_ms": 0.6052718799999997,
+        "max_ms": 0.804167,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    },
+    {
+      "track": "Spielberg",
+      "seed": 55002,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 65.81,
+        "sim_time_s": 65.81,
+        "track_limit_excursions": 0,
+        "progress_m": 343.057,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 1317,
+        "errors": 0,
+        "p50_ms": 0.5015,
+        "p99_ms": 0.6095299999999999,
+        "max_ms": 0.822291,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    },
+    {
+      "track": "Silverstone",
+      "seed": 55001,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 91.34,
+        "sim_time_s": 91.34,
+        "track_limit_excursions": 0,
+        "progress_m": 470.628,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1827,
+        "errors": 0,
+        "p50_ms": 0.498958,
+        "p99_ms": 0.6721109200000002,
+        "max_ms": 2.784875,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    },
+    {
+      "track": "Silverstone",
+      "seed": 55002,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 91.34,
+        "sim_time_s": 91.34,
+        "track_limit_excursions": 0,
+        "progress_m": 470.639,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1827,
+        "errors": 0,
+        "p50_ms": 0.513208,
+        "p99_ms": 0.599063,
+        "max_ms": 2.319791,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    },
+    {
+      "track": "Spa",
+      "seed": 55001,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 110.24,
+        "sim_time_s": 110.24,
+        "track_limit_excursions": 0,
+        "progress_m": 559.732,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 2205,
+        "errors": 0,
+        "p50_ms": 0.503667,
+        "p99_ms": 0.58715968,
+        "max_ms": 17.703125,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    },
+    {
+      "track": "Spa",
+      "seed": 55002,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 110.48,
+        "sim_time_s": 110.48,
+        "track_limit_excursions": 0,
+        "progress_m": 559.7,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 2210,
+        "errors": 0,
+        "p50_ms": 0.49722900000000003,
+        "p99_ms": 0.5873199999999997,
+        "max_ms": 1.103042,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    },
+    {
+      "track": "Zandvoort",
+      "seed": 55001,
+      "result": {
+        "track": "Zandvoort",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 67.78,
+        "sim_time_s": 67.78,
+        "track_limit_excursions": 0,
+        "progress_m": 345.009,
+        "track_length_m": 345.319
+      },
+      "latency": {
+        "completed_actions": 1356,
+        "errors": 0,
+        "p50_ms": 0.5022295,
+        "p99_ms": 0.60005855,
+        "max_ms": 6.697417,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    },
+    {
+      "track": "Zandvoort",
+      "seed": 55002,
+      "result": {
+        "track": "Zandvoort",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 68.07,
+        "sim_time_s": 68.07,
+        "track_limit_excursions": 0,
+        "progress_m": 345.021,
+        "track_length_m": 345.319
+      },
+      "latency": {
+        "completed_actions": 1362,
+        "errors": 0,
+        "p50_ms": 0.5064375,
+        "p99_ms": 0.6943582500000004,
+        "max_ms": 3.991458,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    }
+  ],
+  "baseline_reduced_grip_offset_pose": {
+    "scope": "custom_public_CPU_physics_only",
+    "cases": [
+      {
+        "track": "Spielberg",
+        "grip_fraction": 0.6,
+        "start_offset_m": -0.45,
+        "start_yaw_offset_rad": -0.08,
+        "result": {
+          "track": "Spielberg",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 83.31,
+          "sim_time_s": 83.31,
+          "track_limit_excursions": 0,
+          "progress_m": 343.053,
+          "track_length_m": 343.323
+        },
+        "max_policy_ms": 0.665375,
+        "over_50ms": 0
+      },
+      {
+        "track": "Silverstone",
+        "grip_fraction": 0.6,
+        "start_offset_m": 0.45,
+        "start_yaw_offset_rad": 0.08,
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 114.12,
+          "sim_time_s": 114.12,
+          "track_limit_excursions": 0,
+          "progress_m": 470.681,
+          "track_length_m": 470.944
+        },
+        "max_policy_ms": 10.185833,
+        "over_50ms": 0
+      },
+      {
+        "track": "Spa",
+        "grip_fraction": 0.6,
+        "start_offset_m": -0.45,
+        "start_yaw_offset_rad": -0.08,
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 138.16,
+          "sim_time_s": 138.16,
+          "track_limit_excursions": 0,
+          "progress_m": 559.749,
+          "track_length_m": 560.004
+        },
+        "max_policy_ms": 0.621042,
+        "over_50ms": 0
+      },
+      {
+        "track": "Zandvoort",
+        "grip_fraction": 0.6,
+        "start_offset_m": 0.45,
+        "start_yaw_offset_rad": 0.08,
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 85.56,
+          "sim_time_s": 85.56,
+          "track_limit_excursions": 0,
+          "progress_m": 345.082,
+          "track_length_m": 345.319
+        },
+        "max_policy_ms": 0.693125,
+        "over_50ms": 0
+      }
+    ],
+    "official_hidden_track_validated": false,
+    "physical_pits_traffic_validated": false
+  },
+  "baseline_larger_resolution_laps": [
+    {
+      "track": "Spielberg",
+      "seed": 58001,
+      "camera_shape": [
+        240,
+        320,
+        3
+      ],
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 66.33,
+        "sim_time_s": 66.33,
+        "track_limit_excursions": 0,
+        "progress_m": 343.017,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "steps": 1327,
+        "p99_ms": 0.58176516,
+        "max_ms": 0.673875,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false
+      },
+      "passed": true,
+      "competition_camera_validated": false,
+      "note": "Same public CPU renderer at a new resolution; not Godot."
+    },
+    {
+      "track": "Spa",
+      "seed": 58002,
+      "camera_shape": [
+        240,
+        320,
+        3
+      ],
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 108.72,
+        "sim_time_s": 108.72,
+        "track_limit_excursions": 0,
+        "progress_m": 559.751,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "steps": 2175,
+        "p99_ms": 0.5880019199999997,
+        "max_ms": 0.694792,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false
+      },
+      "passed": true,
+      "competition_camera_validated": false,
+      "note": "Same public CPU renderer at a new resolution; not Godot."
+    }
+  ],
+  "corner_guard_godot_probe": {
+    "scope": "Recorded Godot traffic frames, synthetic radar at 20 m, control feasibility only; not measured vehicle motion or live collision avoidance",
+    "summary": {
+      "1.0": {
+        "samples": 1200,
+        "slowed_controls": 30,
+        "previous_over_budget": 30,
+        "new_over_budget": 0,
+        "old_max_lateral_accel": 11.021334168999402,
+        "new_max_lateral_accel": 5.500000000000001,
+        "mean_old_speed": 4.329992816150188,
+        "mean_new_speed": 4.320378670389447,
+        "steering_mae_rad": 0.034465666315145804
+      },
+      "0.6": {
+        "samples": 1200,
+        "slowed_controls": 184,
+        "previous_over_budget": 184,
+        "new_over_budget": 0,
+        "old_max_lateral_accel": 11.021334168999402,
+        "new_max_lateral_accel": 3.3000000000000007,
+        "mean_old_speed": 4.329992816150188,
+        "mean_new_speed": 4.248213817276837,
+        "steering_mae_rad": 0.034465666315145804
+      }
+    },
+    "steering_unchanged": true,
+    "speed_never_increased": true,
+    "latency": {
+      "p95_ms": 10.57266875,
+      "max_ms": 56.101667,
+      "over_50ms": 1,
+      "includes_IPC": false
+    },
+    "official_wall_collision_resolved": false
+  },
+  "corner_guard_linux_probe": {
+    "one_physical_cpu": {
+      "cpu_max": null,
+      "cases": {
+        "real_godot_solo": {
+          "roundtrip_ms": {
+            "p50_ms": 4.14486,
+            "p95_ms": 4.6933977,
+            "max_ms": 5.48145
+          },
+          "controls_cpu_ms": {
+            "p50_ms": 0.0,
+            "p95_ms": 0.0,
+            "max_ms": 0.0
+          },
+          "controls_wall_ms": {
+            "p50_ms": 1.09353,
+            "p95_ms": 1.2925657,
+            "max_ms": 1.43312
+          },
+          "parent_cpu_ms": {
+            "p50_ms": 0.0,
+            "p95_ms": 0.0,
+            "max_ms": 0.0
+          },
+          "over_50ms": 0,
+          "calls": 75,
+          "neural_calls": 0
+        },
+        "real_godot_with_synthetic_radar": {
+          "roundtrip_ms": {
+            "p50_ms": 8.732409,
+            "p95_ms": 10.2507687,
+            "max_ms": 11.103579
+          },
+          "controls_cpu_ms": {
+            "p50_ms": 10.0,
+            "p95_ms": 10.0,
+            "max_ms": 10.0
+          },
+          "controls_wall_ms": {
+            "p50_ms": 5.78038,
+            "p95_ms": 7.1175413,
+            "max_ms": 7.3678
+          },
+          "parent_cpu_ms": {
+            "p50_ms": 0.0,
+            "p95_ms": 0.0,
+            "max_ms": 10.0
+          },
+          "over_50ms": 0,
+          "calls": 75,
+          "neural_calls": 75
+        }
+      },
+      "official_cpu_quota_known": false,
+      "scope": "custom_paced_20Hz_real_Godot_frames_subprocess_roundtrip"
+    }
+  },
+  "tests_passed": 106,
+  "candidate_validation_complete": true,
+  "runtime_sha256": {
+    "driver.py": "107ece421ef88ee184c5176ccc54f54f81112db5bac6835e94a5e589385f9f85",
+    "apex/policy.py": "b55ccac20ce218876441b81da1c8e05de4d02189ce7a9c533f0be1a5edf730cf",
+    "apex/resnet_numpy.py": "37b978e29a58946a2b7f6986d1e43f2a3019331b70788ad7acd52013822e912b",
+    "apex/geometry_config.py": "08aea3086812f0efce349a8224427732c29a5c20d0fa09876e27b1d2464bd0ab",
+    "apex/features.py": "543d9e2e81f3c2ef1e7ba1109277afee0c8c1b495941414b876567666d93c624",
+    "apex/runtime.py": "b61713901190f3653eeaf97a5ff661c853a852e205622f083b90272a7194df88",
+    "apex/strategy.py": "92df424f5ccba088edc43e0fa2109a6b703305a7dca6081cf1414fa948042559",
+    "participants/cv_planner.py": "3ebbeddaa193ac7756b8e807a0d33ce3a257cdb8134bf59e0f8ec70888fb6949",
+    "participants/pretrained_policy.py": "528faa8a606e4e27f7cb9e3b8c80a86ed0b37949f319de4fd55b1d1a59a02668",
+    "participants/tyre_strategy.py": "a64e1a7be332328572cfd052ef95f3b8192f19f3abfd96eec5d1edda2e0de308",
+    "apex/traffic.py": "f2b9b8503df33568e6d61962b87bf2cf26240600e2c1e7ec73debe45eb2772d7",
+    "requirements.txt": "99f43573522565d7c480efd1f954892948033915df6a4e685327e995d3396eb6"
+  },
+  "nominal_laps": [
+    {
+      "track": "Spielberg",
+      "seed": 55001,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 65.75,
+        "sim_time_s": 65.75,
+        "track_limit_excursions": 0,
+        "progress_m": 343.007,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 1315,
+        "errors": 0,
+        "p50_ms": 2.561375,
+        "p99_ms": 3.879707259999994,
+        "max_ms": 47.714209,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    },
+    {
+      "track": "Spielberg",
+      "seed": 55002,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 65.81,
+        "sim_time_s": 65.81,
+        "track_limit_excursions": 0,
+        "progress_m": 343.057,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 1317,
+        "errors": 0,
+        "p50_ms": 2.793417,
+        "p99_ms": 5.426101159999997,
+        "max_ms": 7.82025,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    },
+    {
+      "track": "Silverstone",
+      "seed": 55001,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 91.34,
+        "sim_time_s": 91.34,
+        "track_limit_excursions": 0,
+        "progress_m": 470.628,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1827,
+        "errors": 0,
+        "p50_ms": 2.586667,
+        "p99_ms": 5.560974680000001,
+        "max_ms": 22.903292,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    },
+    {
+      "track": "Silverstone",
+      "seed": 55002,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 91.34,
+        "sim_time_s": 91.34,
+        "track_limit_excursions": 0,
+        "progress_m": 470.639,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1827,
+        "errors": 0,
+        "p50_ms": 2.538792,
+        "p99_ms": 4.23406766,
+        "max_ms": 8.598708,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    },
+    {
+      "track": "Spa",
+      "seed": 55001,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 110.24,
+        "sim_time_s": 110.24,
+        "track_limit_excursions": 0,
+        "progress_m": 559.732,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 2205,
+        "errors": 0,
+        "p50_ms": 0.519667,
+        "p99_ms": 0.6775080000000001,
+        "max_ms": 1.521958,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    },
+    {
+      "track": "Spa",
+      "seed": 55002,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 110.48,
+        "sim_time_s": 110.48,
+        "track_limit_excursions": 0,
+        "progress_m": 559.7,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 2210,
+        "errors": 0,
+        "p50_ms": 0.5248335,
+        "p99_ms": 0.7218850599999996,
+        "max_ms": 30.763375,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    },
+    {
+      "track": "Zandvoort",
+      "seed": 55001,
+      "result": {
+        "track": "Zandvoort",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 67.78,
+        "sim_time_s": 67.78,
+        "track_limit_excursions": 0,
+        "progress_m": 345.009,
+        "track_length_m": 345.319
+      },
+      "latency": {
+        "completed_actions": 1356,
+        "errors": 0,
+        "p50_ms": 0.518625,
+        "p99_ms": 0.6624459,
+        "max_ms": 0.752,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    },
+    {
+      "track": "Zandvoort",
+      "seed": 55002,
+      "result": {
+        "track": "Zandvoort",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 68.07,
+        "sim_time_s": 68.07,
+        "track_limit_excursions": 0,
+        "progress_m": 345.021,
+        "track_length_m": 345.319
+      },
+      "latency": {
+        "completed_actions": 1362,
+        "errors": 0,
+        "p50_ms": 0.516271,
+        "p99_ms": 0.5913976400000002,
+        "max_ms": 4.030583,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      }
+    }
+  ],
+  "paired_nominal_lap_times_unchanged": true,
+  "near_edge_recovery": {
+    "scope": "custom_public_CPU_physics_only; solo near-edge start",
+    "minimum_progress_fraction": 0.999,
+    "scheduled_cases": 8,
+    "cases": [
+      {
+        "track": "Spielberg",
+        "grip_fraction": 0.6,
+        "start_offset_m": -0.69875,
+        "start_yaw_offset_rad": -0.2,
+        "result": {
+          "track": "Spielberg",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 83.4,
+          "sim_time_s": 83.4,
+          "track_limit_excursions": 0,
+          "progress_m": 343.158,
+          "track_length_m": 343.323
+        },
+        "max_policy_ms": 0.850458,
+        "over_50ms": 0,
+        "neural_calls": 0
+      },
+      {
+        "track": "Spielberg",
+        "grip_fraction": 0.6,
+        "start_offset_m": 0.69875,
+        "start_yaw_offset_rad": 0.2,
+        "result": {
+          "track": "Spielberg",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 83.25,
+          "sim_time_s": 83.25,
+          "track_limit_excursions": 0,
+          "progress_m": 343.187,
+          "track_length_m": 343.323
+        },
+        "max_policy_ms": 4.507167,
+        "over_50ms": 0,
+        "neural_calls": 0
+      },
+      {
+        "track": "Silverstone",
+        "grip_fraction": 0.6,
+        "start_offset_m": -0.74308,
+        "start_yaw_offset_rad": -0.2,
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 114.35,
+          "sim_time_s": 114.35,
+          "track_limit_excursions": 0,
+          "progress_m": 470.797,
+          "track_length_m": 470.944
+        },
+        "max_policy_ms": 8.830291,
+        "over_50ms": 0,
+        "neural_calls": 0
+      },
+      {
+        "track": "Silverstone",
+        "grip_fraction": 0.6,
+        "start_offset_m": 0.74308,
+        "start_yaw_offset_rad": 0.2,
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 115.33,
+          "sim_time_s": 115.33,
+          "track_limit_excursions": 0,
+          "progress_m": 470.771,
+          "track_length_m": 470.944
+        },
+        "max_policy_ms": 7.398209,
+        "over_50ms": 0,
+        "neural_calls": 0
+      },
+      {
+        "track": "Spa",
+        "grip_fraction": 0.6,
+        "start_offset_m": -0.7664850000000001,
+        "start_yaw_offset_rad": -0.2,
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 138.57,
+          "sim_time_s": 138.57,
+          "track_limit_excursions": 0,
+          "progress_m": 559.851,
+          "track_length_m": 560.004
+        },
+        "max_policy_ms": 0.872667,
+        "over_50ms": 0,
+        "neural_calls": 0
+      },
+      {
+        "track": "Spa",
+        "grip_fraction": 0.6,
+        "start_offset_m": 0.7664850000000001,
+        "start_yaw_offset_rad": 0.2,
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 138.07,
+          "sim_time_s": 138.07,
+          "track_limit_excursions": 0,
+          "progress_m": 559.847,
+          "track_length_m": 560.004
+        },
+        "max_policy_ms": 0.669625,
+        "over_50ms": 0,
+        "neural_calls": 0
+      },
+      {
+        "track": "Zandvoort",
+        "grip_fraction": 0.6,
+        "start_offset_m": -0.51647,
+        "start_yaw_offset_rad": -0.2,
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 85.58,
+          "sim_time_s": 85.58,
+          "track_limit_excursions": 0,
+          "progress_m": 344.975,
+          "track_length_m": 345.319
+        },
+        "max_policy_ms": 0.634417,
+        "over_50ms": 0,
+        "neural_calls": 0
+      },
+      {
+        "track": "Zandvoort",
+        "grip_fraction": 0.6,
+        "start_offset_m": 0.51647,
+        "start_yaw_offset_rad": 0.2,
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 85.66,
+          "sim_time_s": 85.66,
+          "track_limit_excursions": 0,
+          "progress_m": 345.126,
+          "track_length_m": 345.319
+        },
+        "max_policy_ms": 0.641583,
+        "over_50ms": 0,
+        "neural_calls": 0
+      }
+    ],
+    "official_hidden_track_validated": false,
+    "physical_pits_traffic_validated": false
+  },
+  "clean_full_distance_local_laps": 16,
+  "earlier_nonisolated_edge_run": {
+    "scope": "custom_public_CPU_physics_only; solo near-edge start",
+    "scheduled_cases": 8,
+    "cases": [
+      {
+        "track": "Spielberg",
+        "grip_fraction": 0.6,
+        "start_offset_m": -0.69875,
+        "start_yaw_offset_rad": -0.2,
+        "result": {
+          "track": "Spielberg",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 83.4,
+          "sim_time_s": 83.4,
+          "track_limit_excursions": 0,
+          "progress_m": 343.158,
+          "track_length_m": 343.323
+        },
+        "max_policy_ms": 146.323833,
+        "over_50ms": 1,
+        "neural_calls": 0
+      },
+      {
+        "track": "Spielberg",
+        "grip_fraction": 0.6,
+        "start_offset_m": 0.69875,
+        "start_yaw_offset_rad": 0.2,
+        "result": {
+          "track": "Spielberg",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 83.25,
+          "sim_time_s": 83.25,
+          "track_limit_excursions": 0,
+          "progress_m": 343.187,
+          "track_length_m": 343.323
+        },
+        "max_policy_ms": 148.46225,
+        "over_50ms": 1,
+        "neural_calls": 0
+      },
+      {
+        "track": "Silverstone",
+        "grip_fraction": 0.6,
+        "start_offset_m": -0.74308,
+        "start_yaw_offset_rad": -0.2,
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 114.35,
+          "sim_time_s": 114.35,
+          "track_limit_excursions": 0,
+          "progress_m": 470.797,
+          "track_length_m": 470.944
+        },
+        "max_policy_ms": 10.180625,
+        "over_50ms": 0,
+        "neural_calls": 0
+      },
+      {
+        "track": "Silverstone",
+        "grip_fraction": 0.6,
+        "start_offset_m": 0.74308,
+        "start_yaw_offset_rad": 0.2,
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 115.33,
+          "sim_time_s": 115.33,
+          "track_limit_excursions": 0,
+          "progress_m": 470.771,
+          "track_length_m": 470.944
+        },
+        "max_policy_ms": 22.070916,
+        "over_50ms": 0,
+        "neural_calls": 0
+      },
+      {
+        "track": "Spa",
+        "grip_fraction": 0.6,
+        "start_offset_m": -0.7664850000000001,
+        "start_yaw_offset_rad": -0.2,
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 138.57,
+          "sim_time_s": 138.57,
+          "track_limit_excursions": 0,
+          "progress_m": 559.851,
+          "track_length_m": 560.004
+        },
+        "max_policy_ms": 0.805917,
+        "over_50ms": 0,
+        "neural_calls": 0
+      },
+      {
+        "track": "Spa",
+        "grip_fraction": 0.6,
+        "start_offset_m": 0.7664850000000001,
+        "start_yaw_offset_rad": 0.2,
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 138.07,
+          "sim_time_s": 138.07,
+          "track_limit_excursions": 0,
+          "progress_m": 559.847,
+          "track_length_m": 560.004
+        },
+        "max_policy_ms": 0.8485,
+        "over_50ms": 0,
+        "neural_calls": 0
+      },
+      {
+        "track": "Zandvoort",
+        "grip_fraction": 0.6,
+        "start_offset_m": -0.51647,
+        "start_yaw_offset_rad": -0.2,
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 78.74,
+          "sim_time_s": 78.74,
+          "track_limit_excursions": 0,
+          "progress_m": 310.812,
+          "track_length_m": 345.319
+        },
+        "max_policy_ms": 1.822417,
+        "over_50ms": 0,
+        "neural_calls": 0
+      },
+      {
+        "track": "Zandvoort",
+        "grip_fraction": 0.6,
+        "start_offset_m": 0.51647,
+        "start_yaw_offset_rad": 0.2,
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 85.66,
+          "sim_time_s": 85.66,
+          "track_limit_excursions": 0,
+          "progress_m": 345.126,
+          "track_length_m": 345.319
+        },
+        "max_policy_ms": 0.632208,
+        "over_50ms": 0,
+        "neural_calls": 0
+      }
+    ],
+    "official_hidden_track_validated": false,
+    "physical_pits_traffic_validated": false
+  },
+  "earlier_edge_run_caveat": "Concurrent local jobs produced timing outliers; public finish gate also marked one offset start complete at 90% distance. Repeated all eight edge cases with a 99.9% distance gate and without concurrent test jobs; raw earlier results retained.",
+  "official_wall_collision_resolved": false
+}

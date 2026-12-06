@@ -1,5 +1,6 @@
 """Official ABI adapter. All model files are loaded locally, once."""
 from pathlib import Path
+import math
 import numpy as np
 
 from .features import context, get
@@ -47,6 +48,18 @@ class Drive:
         strikes = get(get(observation, "car_state"), "track_limit_strikes", 0) or 0
         return max(0.6, 1.0 - 0.1 * max(0, strikes))
 
+    def corner_speed_limit(self, observation, steering):
+        # The learned head predicts speed independently of steering. Apply the
+        # same lateral-acceleration budget as the geometric planner, including
+        # observed grip, before sending those controls to the vehicle.
+        grip = float(get(get(observation, "situation"), "grip_fraction", 1))
+        if not math.isfinite(grip):
+            raise ValueError("Nonfinite grip fraction")
+        grip = min(1., max(.35, grip))
+        lateral_accel = min(5.5, getattr(self.model, "geometry_parameters", {}).get("lateral_accel", 5.5))
+        curvature = abs(math.tan(steering)) / .33
+        return math.sqrt(lateral_accel * grip / max(curvature, 1e-4))
+
     def controls(self, observation):
         if self.model is None:
             raise RuntimeError("Drive.load(weights_dir) must run before drive")
@@ -82,6 +95,7 @@ class Drive:
             steering = (1 - fraction) * steering + fraction * geometric[0]
             speed = min(getattr(self.model, "speed_cap", 8),
                         (1 - speed_fraction) * speed + speed_fraction * geometric[1])
+        speed = min(speed, self.corner_speed_limit(observation, steering))
         pit, compound = self.strategy.decide(observation)
         steering, speed = protect_traffic(observation, steering, speed * strike_factor)
         return steering, speed, pit, compound

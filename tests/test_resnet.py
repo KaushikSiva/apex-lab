@@ -127,20 +127,20 @@ class ResNetTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Missing ensemble"):
                 NumpyPolicy(root / "missing")
 
-    def test_geometry_blend_preserves_learned_speed_and_yields_to_nearby_traffic(self):
+    def test_geometry_blend_preserves_feasible_speed_and_yields_to_nearby_traffic(self):
         driver = Drive()
         driver.load(self.directory.name)
         driver.model.geometry_steer_fraction = 0.75
         obs = SimpleNamespace(frame=self.frames[0], speed_mps=4, opponents=[])
         with patch.object(driver.model, "predict", return_value=np.array([0., .5])), \
-             patch("participants.cv_planner.plan", return_value=(.2, 6.8, True)):
+             patch("participants.cv_planner.plan", return_value=(.02, 6.8, True)):
             steer, speed, _, _ = driver.controls(obs)
-            self.assertAlmostEqual(steer, .15)
+            self.assertAlmostEqual(steer, .015)
             self.assertEqual(speed, 4)
             obs.opponents = [{"valid": True, "longitudinal_m": 3, "lateral_m": 1}]
             self.assertEqual(driver.controls(obs)[0], 0)
             obs.opponents[0]["longitudinal_m"] = -3
-            self.assertAlmostEqual(driver.controls(obs)[0], .15)
+            self.assertAlmostEqual(driver.controls(obs)[0], .015)
             driver.model.geometry_speed_fraction = 1
             obs.situation = {"grip_fraction": .64}
             self.assertAlmostEqual(driver.controls(obs)[1], 6.8 * .8)
@@ -159,9 +159,10 @@ class ResNetTests(unittest.TestCase):
         with patch.object(driver.model, "predict", side_effect=AssertionError("Unnecessary neural inference")), \
              patch("participants.cv_planner.plan", return_value=(.2, 6.8, True)):
             self.assertEqual(driver.controls(obs)[:2], (.2, 5))
-        with patch.object(driver.model, "predict", return_value=np.array([.25, .5])), \
+        with patch.object(driver.model, "predict", return_value=np.array([.1, .5])), \
              patch("participants.cv_planner.plan", return_value=(0, 0, False)):
-            self.assertEqual(driver.controls(obs)[:2], (.1, 4))
+            self.assertAlmostEqual(driver.controls(obs)[0], .04)
+            self.assertEqual(driver.controls(obs)[1], 4)
 
     def test_context_reaches_head_and_pit_strategy_survives_model_switch(self):
         driver = Drive()
@@ -178,11 +179,11 @@ class ResNetTests(unittest.TestCase):
         weights["head.2.weight"][0, 0] = 1
         weights["head.2.weight"][1, 1] = 1
         obs = SimpleNamespace(frame=self.frames[0], speed_mps=5,
-            car_state={"damage_fraction": 0.25}, opponents=[{"valid": True, "lateral_m": 15}],
+            car_state={"damage_fraction": 0.1}, opponents=[{"valid": True, "lateral_m": 15}],
             situation={"lap": 8, "total_laps": 10, "pit_window_open": True, "pit_status": "none",
                        "tyre_compound": "medium", "compounds_used": ["medium"]})
         steer, speed, pit, compound = driver.controls(obs)
-        self.assertAlmostEqual(steer, 0.1)
+        self.assertAlmostEqual(steer, 0.04)
         self.assertAlmostEqual(speed, 4)
         self.assertTrue(pit)
         self.assertNotEqual(compound, "medium")

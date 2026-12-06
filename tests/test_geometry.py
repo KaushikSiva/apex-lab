@@ -49,6 +49,32 @@ class GeometryTests(unittest.TestCase):
         driver.model.geometry_steer_fraction = driver.model.geometry_speed_fraction = 0
         self.assertAlmostEqual(driver.controls(obs)[1], 3.6)
 
+    def test_learned_corner_speed_is_limited_with_traffic_or_missing_road(self):
+        driver = Drive()
+        driver.model = SimpleNamespace(geometry_steer_fraction=1, geometry_speed_fraction=1,
+            speed_cap=8, temporal=False, predict=lambda *_: np.array([.5, 1.]))
+        driver.geometry_plan = lambda *_: (0., 8., False)
+        driver.image_pair = lambda *_: None
+        for opponents in ([], [dict(valid=True, longitudinal_m=20., lateral_m=0.)]):
+            for grip in (1., .6):
+                obs = SimpleNamespace(frame=np.zeros((2,2,3), np.uint8), speed_mps=5.,
+                    opponents=opponents, situation=dict(grip_fraction=grip))
+                steer, speed, _, _ = driver.controls(obs)
+                self.assertAlmostEqual(steer, .2)
+                # A .2-radian steering angle has a turning radius near 1.63 m.
+                # Sending 8 m/s would require about 39 m/s² lateral acceleration.
+                self.assertLessEqual(speed * speed / 1.62794, 5.5001 * grip)
+                self.assertGreater(speed, 2.)
+
+    def test_learned_straight_speed_is_retained(self):
+        driver = Drive()
+        driver.model = SimpleNamespace(speed_cap=8, temporal=False,
+            predict=lambda *_: np.array([0., 1.]))
+        driver.image_pair = lambda *_: None
+        obs = SimpleNamespace(frame=np.zeros((2,2,3), np.uint8), speed_mps=5.,
+                              situation=dict(grip_fraction=.6))
+        self.assertEqual(driver.controls(obs)[1], 8.)
+
     def test_legacy_defaults_and_invalid_parameters(self):
         values = validate({"max_speed": 8, "lateral_accel": 8, "braking": 8})
         self.assertEqual(values["reaction_s"], .25)
