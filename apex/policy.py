@@ -34,11 +34,17 @@ class Drive:
     def choose_starting_tyre(self, race_info):
         return self.strategy.choose_starting_tyre(race_info)
 
+    @staticmethod
+    def strike_speed_factor(observation):
+        strikes = get(get(observation, "car_state"), "track_limit_strikes", 0) or 0
+        return max(0.6, 1.0 - 0.1 * max(0, strikes))
+
     def controls(self, observation):
         if self.model is None:
             raise RuntimeError("Drive.load(weights_dir) must run before drive")
         fraction = getattr(self.model, "geometry_steer_fraction", 0)
         speed_fraction = getattr(self.model, "geometry_speed_fraction", 0)
+        strike_factor = self.strike_speed_factor(observation)
         ahead = any(get(reading, "valid", False) and 0.2 < get(reading, "longitudinal_m", 0) <= 25
                     and abs(get(reading, "lateral_m", 0)) <= 3.5
                     for reading in (get(observation, "opponents", ()) or ()))
@@ -51,7 +57,7 @@ class Drive:
                 geometric = (steer, planned_speed * float(np.sqrt(grip)))
                 if fraction == 1 and speed_fraction == 1:
                     pit, compound = self.strategy.decide(observation)
-                    return steer, min(getattr(self.model, "speed_cap", 8), geometric[1]), pit, compound
+                    return steer, min(getattr(self.model, "speed_cap", 8), geometric[1]) * strike_factor, pit, compound
         previous = get(observation, "previous_frame") if self.model.temporal else None
         image = self.image_pair(get(observation, "frame"), previous, self.model.temporal)
         features = context(get(observation, "speed_mps"), wear=get(observation, "tyre_wear"),
@@ -67,7 +73,7 @@ class Drive:
             speed = min(getattr(self.model, "speed_cap", 8),
                         (1 - speed_fraction) * speed + speed_fraction * geometric[1])
         pit, compound = self.strategy.decide(observation)
-        return steering, speed, pit, compound
+        return steering, speed * strike_factor, pit, compound
 
     def drive(self, observation):
         from simulation.grand_prix.policy import Action

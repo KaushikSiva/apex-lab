@@ -44,6 +44,7 @@ def _centerline(frame: np.ndarray, calibration=()) -> tuple[np.ndarray, np.ndarr
 
     centers = []
     previous = 0.0
+    previous_width = 2 * _HALF_WIDTH
     for strip, in_view in zip(road, visible):
         edges = np.flatnonzero(np.diff(strip, prepend=False, append=False))
         gaps = edges[2::2] - edges[1:-1:2]
@@ -56,7 +57,16 @@ def _centerline(frame: np.ndarray, calibration=()) -> tuple[np.ndarray, np.ndarr
         if not len(lows):
             break
         gap = np.maximum(lows - previous, previous - highs)
-        index = np.argmin(gap + 0.15 * np.abs((lows + highs) / 2 - previous))
+        widths = highs - lows
+        reachable = gap <= 0.4
+        # At a fork, prefer a continuous full-width road to a narrow side lane.
+        # Never jump across a gap to a disconnected wide road.
+        full_width = reachable & (widths >= 0.7 * previous_width)
+        eligible = full_width if np.any(full_width) else reachable
+        if not np.any(eligible):
+            break
+        score = gap + 0.15 * np.abs((lows + highs) / 2 - previous)
+        index = np.argmin(np.where(eligible, score, np.inf))
         if gap[index] > 0.4:
             break
         low, high = lows[index], highs[index]
@@ -71,7 +81,15 @@ def _centerline(frame: np.ndarray, calibration=()) -> tuple[np.ndarray, np.ndarr
         elif high == last:
             center = low + _HALF_WIDTH
         else:
-            center = (low + high) / 2
+            width = high - low
+            if width > 1.35 * previous_width:
+                # A joining pit lane/apron must not pull the target to the
+                # middle of the combined paved area. Keep the prior corridor.
+                center = float(np.clip(previous, low + previous_width / 2,
+                                       high - previous_width / 2))
+            else:
+                center = (low + high) / 2
+                previous_width = 0.8 * previous_width + 0.2 * width
         if centers and abs(center - previous) > 0.65:
             break
         centers.append(center)

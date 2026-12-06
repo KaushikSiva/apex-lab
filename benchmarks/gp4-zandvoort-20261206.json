@@ -1,0 +1,538 @@
+{
+  "round": 4,
+  "track": "Zandvoort",
+  "scope": "local_and_separate_linux_checks_pending_official_practice",
+  "runtime_base_commit": "1eed097fd9bff034dd7c7255f21c9fb0552de224",
+  "runtime_sha256": {
+    "driver.py": "107ece421ef88ee184c5176ccc54f54f81112db5bac6835e94a5e589385f9f85",
+    "apex/policy.py": "f21ec51eb1f3652b2ba08d6b89e49bdb4b1535893e4b2c9b3fdd269f7d3ff0ca",
+    "apex/resnet_numpy.py": "37b978e29a58946a2b7f6986d1e43f2a3019331b70788ad7acd52013822e912b",
+    "apex/geometry_config.py": "08aea3086812f0efce349a8224427732c29a5c20d0fa09876e27b1d2464bd0ab",
+    "apex/features.py": "543d9e2e81f3c2ef1e7ba1109277afee0c8c1b495941414b876567666d93c624",
+    "apex/runtime.py": "b61713901190f3653eeaf97a5ff661c853a852e205622f083b90272a7194df88",
+    "apex/strategy.py": "92df424f5ccba088edc43e0fa2109a6b703305a7dca6081cf1414fa948042559",
+    "participants/cv_planner.py": "421476c8d76fc2363c9ccfb5766a48851e3d986077bad16969d61feb64490ae2",
+    "participants/pretrained_policy.py": "528faa8a606e4e27f7cb9e3b8c80a86ed0b37949f319de4fd55b1d1a59a02668",
+    "participants/tyre_strategy.py": "a64e1a7be332328572cfd052ef95f3b8192f19f3abfd96eec5d1edda2e0de308"
+  },
+  "weights_file_sha256": "e577138afe376576dab40a4381e086c2872c6c507fa2b9cac27f9036f07cf72a",
+  "model": "single-frame RSI r0005 ResNet-18 through layer2; no ensemble",
+  "controller_metadata": {
+    "temporal": false,
+    "speed_cap": 8.0,
+    "geometry_steer_fraction": 1.0,
+    "geometry_speed_fraction": 1.0,
+    "geometry_min_distance": 1.0,
+    "geometry_max_speed": 8.0,
+    "geometry_lateral_accel": 7.0,
+    "geometry_braking": 7.0,
+    "geometry_reaction_s": 0.15000000596046448,
+    "geometry_brake_margin": 0.30000001192092896,
+    "geometry_lookahead_max": 2.200000047683716,
+    "geometry_lookahead_gain": 0.1599999964237213,
+    "geometry_lookahead_base": 0.8999999761581421
+  },
+  "candidate_selection_cases": [
+    {
+      "candidate": "balanced",
+      "track": "Zandvoort",
+      "seed": 46001,
+      "result": {
+        "track": "Zandvoort",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 58.61,
+        "sim_time_s": 58.61,
+        "track_limit_excursions": 0,
+        "progress_m": 345.015,
+        "track_length_m": 345.319
+      },
+      "latency": {
+        "completed_actions": 1173,
+        "errors": 0,
+        "p50_ms": 1.13975,
+        "p99_ms": 1.390599,
+        "max_ms": 6.244792,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "fast-straights",
+      "track": "Zandvoort",
+      "seed": 46001,
+      "result": {
+        "track": "Zandvoort",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 57.54,
+        "sim_time_s": 57.54,
+        "track_limit_excursions": 0,
+        "progress_m": 345.016,
+        "track_length_m": 345.319
+      },
+      "latency": {
+        "completed_actions": 1151,
+        "errors": 0,
+        "p50_ms": 1.165959,
+        "p99_ms": 1.508292,
+        "max_ms": 4.061333,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "fast-straights",
+      "track": "Zandvoort",
+      "seed": 46002,
+      "result": {
+        "track": "Zandvoort",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 57.57,
+        "sim_time_s": 57.57,
+        "track_limit_excursions": 0,
+        "progress_m": 345.024,
+        "track_length_m": 345.319
+      },
+      "latency": {
+        "completed_actions": 1152,
+        "errors": 0,
+        "p50_ms": 1.1718955,
+        "p99_ms": 1.42446541,
+        "max_ms": 3.469625,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "balanced",
+      "track": "Zandvoort",
+      "seed": 46002,
+      "result": {
+        "track": "Zandvoort",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 58.49,
+        "sim_time_s": 58.49,
+        "track_limit_excursions": 0,
+        "progress_m": 345.022,
+        "track_length_m": 345.319
+      },
+      "latency": {
+        "completed_actions": 1170,
+        "errors": 0,
+        "p50_ms": 1.155,
+        "p99_ms": 1.41706977,
+        "max_ms": 1.557959,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    }
+  ],
+  "selection_mean_lap_s": 57.555,
+  "baseline_mean_lap_s": 58.55,
+  "baseline": "Same repaired runtime with camera speed cap 7.2 m/s instead of 8.0 m/s",
+  "selection_improvement_percent": 1.6994022203245047,
+  "fresh_validation_cases": [
+    {
+      "candidate": "gp4",
+      "track": "Zandvoort",
+      "seed": 47001,
+      "result": {
+        "track": "Zandvoort",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 57.63,
+        "sim_time_s": 57.63,
+        "track_limit_excursions": 0,
+        "progress_m": 345.056,
+        "track_length_m": 345.319
+      },
+      "latency": {
+        "completed_actions": 1153,
+        "errors": 0,
+        "p50_ms": 1.14975,
+        "p99_ms": 1.4465333200000001,
+        "max_ms": 2.8625,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp4",
+      "track": "Zandvoort",
+      "seed": 47002,
+      "result": {
+        "track": "Zandvoort",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 57.51,
+        "sim_time_s": 57.51,
+        "track_limit_excursions": 0,
+        "progress_m": 345.063,
+        "track_length_m": 345.319
+      },
+      "latency": {
+        "completed_actions": 1151,
+        "errors": 0,
+        "p50_ms": 1.134709,
+        "p99_ms": 1.3889165,
+        "max_ms": 4.031959,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp4",
+      "track": "Zandvoort",
+      "seed": 47003,
+      "result": {
+        "track": "Zandvoort",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 57.47,
+        "sim_time_s": 57.47,
+        "track_limit_excursions": 0,
+        "progress_m": 345.058,
+        "track_length_m": 345.319
+      },
+      "latency": {
+        "completed_actions": 1150,
+        "errors": 0,
+        "p50_ms": 1.139396,
+        "p99_ms": 1.38873524,
+        "max_ms": 1.492542,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp4",
+      "track": "Zandvoort",
+      "seed": 47004,
+      "result": {
+        "track": "Zandvoort",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 57.68,
+        "sim_time_s": 57.68,
+        "track_limit_excursions": 0,
+        "progress_m": 345.07,
+        "track_length_m": 345.319
+      },
+      "latency": {
+        "completed_actions": 1154,
+        "errors": 0,
+        "p50_ms": 1.155021,
+        "p99_ms": 1.38577149,
+        "max_ms": 1.569292,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    }
+  ],
+  "fresh_mean_lap_s": 57.5725,
+  "simulator": {
+    "package": "cognition-grand-prix-sim",
+    "version": "0.1.0",
+    "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+    "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+    "camera_shape": [
+      120,
+      160,
+      3
+    ],
+    "camera_backend": "public_cpu",
+    "godot_camera": false,
+    "opponents": false,
+    "pit_stops": false,
+    "tyre_strategy": false
+  },
+  "resolution_stress": {
+    "kind": "public_camera_resolution_stress",
+    "track": "Zandvoort",
+    "seed": 48001,
+    "identity": {
+      "source": {
+        "sha256": "ca0389d24ddebb3753ba69015e883066089b552c7e109664ca60a6f4306ffacd",
+        "files": {
+          "driver.py": "107ece421ef88ee184c5176ccc54f54f81112db5bac6835e94a5e589385f9f85",
+          "modal_app.py": "13af8619f0d0508792e58501731532c67370416e5895c5b643e4a6745c9454d9",
+          "modal_rsi.py": "7ca7a8a6822b947a4f9e7e0fcbf28cb028bc6a340715f01a085408c54f0cdc32",
+          "requirements-practice.txt": "476cbc747e820eed9765dc99d29ec27b79169661c2d8969ab4ed0b906700b2db",
+          "requirements-train.txt": "0ab17320551d4529fffa7911a0487c4f497238a074aa4b19613a40dc795e727b",
+          "requirements.txt": "99f43573522565d7c480efd1f954892948033915df6a4e685327e995d3396eb6",
+          "test_distillation.py": "7c516ae2e151728479f3a7e42d75186de9f26252b83b9068de64a364b33e8a97",
+          "test_grand_prix.py": "2f46fd107b8cd0b0f1714b9e065c10140a9f74b99a05ff9fae451e94749b23b4",
+          "test_pretrained.py": "01f8c81f59fd73c8111e6445ea826638f2c229d923f2b197e47312d1fe74bde3",
+          "test_static_submission.py": "6e5e53a4baa713bfda935534988dcdeee9c0044f43286855983c3ee5383ae20b",
+          "test_tyre_strategy.py": "3e2cdd5fc0fca92d985eb4727535eb84bffdaf175ab415b667a6339c54cf58c9",
+          "apex/__init__.py": "e703427a419053bb48977457c38c168123d421fd605b4e770956345714320ea8",
+          "apex/benchmark.py": "0b0bb614d6b0a3113494d111dc3ba6bd8400d2eb8409c317bf8e47143b87ecef",
+          "apex/data.py": "e890ad52dfcaa78fe4001f0d63bbc6fb2d142a4dd5086d1def7f81eb270b2056",
+          "apex/features.py": "543d9e2e81f3c2ef1e7ba1109277afee0c8c1b495941414b876567666d93c624",
+          "apex/geometry_config.py": "08aea3086812f0efce349a8224427732c29a5c20d0fa09876e27b1d2464bd0ab",
+          "apex/model.py": "6a3ece82d2c5428d92681071f5f384687f562253468f03615fb7498edd963e8c",
+          "apex/package.py": "40c31fbb9352f62ac3704c796012d9692b4d20036973550bba6b06c42d6cf80e",
+          "apex/policy.py": "f21ec51eb1f3652b2ba08d6b89e49bdb4b1535893e4b2c9b3fdd269f7d3ff0ca",
+          "apex/propose.py": "4bbadc69b30740e3928b1be4a5d93ab3679cc4fea5615265d36f4919540c9955",
+          "apex/research.py": "ee4cdbbead224bdfd7650c1c1f2e6bb6081f4417be5a2ba12a0c49b7ae51d083",
+          "apex/resnet_model.py": "c64b9c86817c25f56f4e9b9e777531464f76caa6a82684468699e7476039e4be",
+          "apex/resnet_numpy.py": "37b978e29a58946a2b7f6986d1e43f2a3019331b70788ad7acd52013822e912b",
+          "apex/resnet_train.py": "1f6fd92b89ef26765fb86c2458a44218b41600c010e17f8bf5dbe2134aed42d4",
+          "apex/rsi.py": "b4624829021c274d84048597a0e556e7bafd7f6a68569ffd38740ee2fad7d727",
+          "apex/rsi_jobs.py": "d6fa136067e312d436944e03b123daae979bdbb9c55fd408af59ebfe08635414",
+          "apex/rsi_search.py": "ab28dfc3737934f168e1f74fa357720585e18938bd1d12eba636a3bacb6f32e2",
+          "apex/rsi_worker.py": "d78e87241588c6a733d9090da6849c88a433da08c728c441094507004ae2a801",
+          "apex/runtime.py": "b61713901190f3653eeaf97a5ff661c853a852e205622f083b90272a7194df88",
+          "apex/smoke.py": "1156bd23370434740a8f3f2edd10377a052555da4a0dada4abefcfa32e9c432d",
+          "apex/strategy.py": "92df424f5ccba088edc43e0fa2109a6b703305a7dca6081cf1414fa948042559",
+          "apex/train.py": "a63c02e55bea4621922d8c53299e93182d35c53f6e0ebaa6763a8767c172e612",
+          "participants/__init__.py": "eb980c4e32283c24193bf131b5b48400a07afc6e440926714d03615ca11340bc",
+          "participants/check_submission.py": "e1623933c6ecbe5cced47ff764eaef2f0f1572097e9e1a42bd46721b72414d36",
+          "participants/config.py": "2f2e26f14cdb53676f99ce8ca2930b42536fa0168d50f7f4c74c604663cd679f",
+          "participants/cpu_safe_loading_example.py": "b0bec136f033c0accfd81becc24e85248f82a10902fa48983907746ed6c1a934",
+          "participants/cv_planner.py": "421476c8d76fc2363c9ccfb5766a48851e3d986077bad16969d61feb64490ae2",
+          "participants/driving_dataset.py": "eec75e0b57f500d30ed0eba5f7b359d35666e6ec375149532cc9cd72a9ac609a",
+          "participants/gpu_policy.py": "0b78554ed0357a478aa13a1dd9cdbf9d46b8f0c1ee60c46fe12f366159f0e963",
+          "participants/gpu_train.py": "0f1fdec72b7b90fe25107e453b1d0d9fa16ae997f5c8c4bb12b1ddfff8580704",
+          "participants/isaac_cv_planner.py": "5416afdcf0c3adc624dd30685d4f33b08ec8db457a20538acb99723c4e1bacaf",
+          "participants/model.py": "43dc93b2ebe824ddef02668d915089544c211e7a005dcf38372e7a5548fe86e0",
+          "participants/practice.py": "ff7a9892ea6bccd3e5af39f87feb2377021e1e89095ccba5d8924152e2046b2e",
+          "participants/pretrained_policy.py": "528faa8a606e4e27f7cb9e3b8c80a86ed0b37949f319de4fd55b1d1a59a02668",
+          "participants/pretrained_train.py": "e5facd8853ba80bdf78bcff0e79087fdd27630bbb6bf35bfc74ee65b7e30fe01",
+          "participants/rookie.py": "270551ef01dcee734c7e696d805be9abf7a680e3a53064d516f1bcc8772fa64c",
+          "participants/rookie_demos.py": "9dd0cab8315c948f3a35df8a1486a9e9d4f6277823b30891225e60a9d970076b",
+          "participants/rookie_policy.py": "50ffebf7abb359ab365ed2d343948505ecffc5ecd3c980a4730eb61d0b8565ff",
+          "participants/selftest.py": "a4404cb7ec71a9e4d816c0ce9e0d42ac2bf29ebfb4615c98f9ee7fb5c1e919e8",
+          "participants/sim_adapter.py": "bbd9e7c1539a6a243efc6badb71e39bf22a7235996b9617ac5bda655f00c1788",
+          "participants/spielberg_practice.py": "1cfd17ea1cf54f0325d2de29becf8175d8f7ea867eea6def925bc96fcca8ca3f",
+          "participants/starter_training.py": "1e735d481e282267101eff602b5341e712a6ada9bd62fe716dff447289ff7367",
+          "participants/test_env_client.py": "75e2fbbcf88e7cc0487537ee6ff748dbe9ca50add3d4fe93720abb5c371b2f0e",
+          "participants/track_model.py": "221f586a0b3c3726b078fb6f171177a065f8114f53f4481263bda6d6b19ea3b8",
+          "participants/train.py": "32d0c724672178045ae2f5da490d20de13ef3d444eabd96551138b93427d8427",
+          "participants/tyre_strategy.py": "a64e1a7be332328572cfd052ef95f3b8192f19f3abfd96eec5d1edda2e0de308",
+          "participants/worker_policy.py": "f273d8578907746157fe71b050f4f822154f0c456f9f59186f3d6bb3070077d5",
+          "participants/distill/benchmark.py": "b6120652ed58d211a15ea6970c281d43ca8e9c05e3fd5b43a0c06c13136b5f7a",
+          "participants/distill/policy.py": "e66b202c4278023f8bf6849db2175a531d527f41e118c264e8495e1a31ddfd3d",
+          "participants/distill/train.py": "f41b1a35952160f142a27df56f30e972f7c203feb71af05e37ea342b92d99791",
+          "race_tools/__init__.py": "78839f364589abbc158f8f5401531b1b6de2b220077f6a758cd5093594379150",
+          "race_tools/benchmark.py": "e75a1a005fba1171c81cc3e937f62ab9eb6c3a1162a865f90f47b82302f957c7",
+          "race_tools/cache_dataset.py": "ace11833088d7649b7e22ed9cca078139de2202e870bbe4366114f902db3e2b8",
+          "race_tools/ensemble_weights.py": "a02aef2d398511e31c1dfa1c17c967415be064c8eab918a42e1a1017e1153334",
+          "race_tools/export_weights.py": "86b8c18277dd0477841b3da90847a212e69093fd5a15f093dc87005d90fac4e9",
+          "race_tools/geometry_probe.py": "42ec2dab6a226bb20d2e434a3bc16c4b5d1384f422149cb22f680c9890757442",
+          "race_tools/launch.py": "9b9b45e2c8c0ddd0e9d0ef82ae9800074e6c8f0be3882bbfe8b7db8d4b386ac3",
+          "race_tools/public_sim.py": "653e6b5c5d6dc7a083f97787be46c249094b755798ec6c6055fe864883e94968",
+          "race_tools/resolution_probe.py": "32be05d76820cc25cd5974a16d8ec8d5cf59de5fc3be4e70df5768e9abc8e564",
+          "race_tools/verify_dataset.py": "dec387c3094d898efae3953c14adc697ea501b5a104ebf0adf0cb05da6e7b3df",
+          "race_tools/tests/__init__.py": "5be860d1fdcdbcd49d789daeea6d6e1d2453488681ca58f96b50fef9dd92632d",
+          "race_tools/tests/test_benchmark.py": "a2228aedfab8a34d1a1ff483dbe7096320fca3cc8554cc930707fbe179d2de5f",
+          "race_tools/tests/test_cache.py": "f3a3e89a5845e09b47e66ff72bcc477d49b1c3b26abb116584fc04320e9e9d98",
+          "race_tools/tests/test_dataset.py": "48547af2d19ac1330443580f18a364b6fbb63d2c5cefcd39e63a3acf823af33f",
+          "race_tools/tests/test_launch.py": "ef21b2ae3194f365fe885bf1af676527a7ab83d7405545c846c6646319ab7c69",
+          "race_tools/tests/test_public_sim.py": "6bb4c9ae0e091ec9e0afae01b651de64adcbaa018ad82b3626662bc107cf1cb0",
+          "race_tools/tests/test_runner.py": "6d10f6284893f2298f8720acae942cd24c063b88b84e48554c7dcdb40247f34a",
+          "race_tools/tests/test_strategy_contract.py": "38eff4494f5b7cffe5c500a8fc0ae06fc3b534b5d4e11fbedc59dfe8842a87d4",
+          "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tests/test_apex.py": "f90faf26a28c4d085920da72e01e3820a0984e4c1db7a2ac3d9a5e8728cfbe7c",
+          "tests/test_geometry.py": "52b09c84a8d6f757076f2bd1862af12249696c1dd728427f6400132e7d3b7b77",
+          "tests/test_resnet.py": "3acab1264dc4cc9dfd42efa6f8a9881ecbdfc573e5e288a5468cec735acc9b10",
+          "tests/test_rsi.py": "6e9fd2758f554be5c05769765ab2d2c5a0f5ec6b4d19c32e98fd32163c5c082a",
+          "tests/test_threads.py": "02df90304477b8086c98ac975279a551be9d51e8c31f05093ec4407ec1c8e5e3"
+        },
+        "scope": "Python files, requirements*.txt manifests, pyproject.toml"
+      },
+      "weights": {
+        "sha256": "f507fff52060ec2170c7568044d8cb74df86c212957f90b43ca45c99753f9220",
+        "files": {
+          "apex-resnet.weights.npz": "e577138afe376576dab40a4381e086c2872c6c507fa2b9cac27f9036f07cf72a"
+        },
+        "scope": "all weight files"
+      }
+    },
+    "simulator": {
+      "package": "cognition-grand-prix-sim",
+      "version": "0.1.0",
+      "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+      "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+      "camera_shape": [
+        240,
+        320,
+        3
+      ],
+      "camera_backend": "public_cpu",
+      "godot_camera": false,
+      "opponents": false,
+      "pit_stops": false,
+      "tyre_strategy": false
+    },
+    "camera_shape": [
+      240,
+      320,
+      3
+    ],
+    "result": {
+      "track": "Zandvoort",
+      "valid": true,
+      "reason": "completed",
+      "laps": 1,
+      "lap_time_s": 57.3,
+      "sim_time_s": 57.3,
+      "track_limit_excursions": 0,
+      "progress_m": 345.056,
+      "track_length_m": 345.319
+    },
+    "latency": {
+      "steps": 1146,
+      "p99_ms": 1.4717561,
+      "max_ms": 5.634292,
+      "over_50ms": 0,
+      "includes_serialization_ipc": false
+    },
+    "passed": true,
+    "competition_camera_validated": false,
+    "note": "Same public CPU renderer at a new resolution; not Godot."
+  },
+  "reduced_grip_stress": {
+    "kind": "custom_public_physics_stress_not_official",
+    "source": "/Users/kaushiksivakumar/workspace/apex-lab/artifacts/gp4-source-002",
+    "weights": "/Users/kaushiksivakumar/workspace/apex-lab/artifacts/gp4-candidates-002/fast-straights",
+    "cases": [
+      {
+        "grip_fraction": 0.8,
+        "physics": [
+          {
+            "original_mu": 1.0489,
+            "stress_mu": 0.83912,
+            "max_acceleration": 9.51
+          }
+        ],
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 64.1,
+          "sim_time_s": 64.1,
+          "track_limit_excursions": 0,
+          "progress_m": 345.02,
+          "track_length_m": 345.319
+        },
+        "max_policy_ms": 8.795875,
+        "over_50ms": 0
+      },
+      {
+        "grip_fraction": 0.6,
+        "physics": [
+          {
+            "original_mu": 1.0489,
+            "stress_mu": 0.6293399999999999,
+            "max_acceleration": 9.51
+          }
+        ],
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 73.63,
+          "sim_time_s": 73.63,
+          "track_limit_excursions": 0,
+          "progress_m": 345.041,
+          "track_length_m": 345.319
+        },
+        "max_policy_ms": 3.426042,
+        "over_50ms": 0
+      }
+    ],
+    "note": "Reduced physical mu with matching observed grip; no real tyres, wear, damage, opponents or pit mechanics.",
+    "official_race_validated": false
+  },
+  "linux_cpu": {
+    "numpy": "1.26.4",
+    "old_limiter_threads_after_request": 8,
+    "threads": [
+      1
+    ],
+    "configured": [
+      {
+        "library": "libopenblas64_p-r0-0cf96a72.3.23.dev.so",
+        "setter": "openblas_set_num_threads64_",
+        "threads": 1
+      }
+    ],
+    "cases": {
+      "road": {
+        "p50_ms": 3.862365,
+        "p95_ms": 4.0900659500000005,
+        "max_ms": 4.187909,
+        "over_50ms": 0
+      },
+      "missing_road": {
+        "p50_ms": 4.998659999999999,
+        "p95_ms": 5.4017335,
+        "max_ms": 7.69346,
+        "over_50ms": 0
+      },
+      "traffic": {
+        "p50_ms": 4.5790299999999995,
+        "p95_ms": 4.665273,
+        "max_ms": 6.517719,
+        "over_50ms": 0
+      }
+    },
+    "official_runner_validated": false,
+    "scope": "separate_one_cpu_linux_container_no_worker_IPC"
+  },
+  "training_data": "Spielberg/Silverstone Godot training; Spa validation; Zandvoort excluded from training",
+  "zandvoort_development_use": true,
+  "untouched_test_circuit": false,
+  "official_practice_passed": false,
+  "official_h100_ipc_validated": false,
+  "race_traffic_validated": false,
+  "physical_pit_stops_validated": false,
+  "previous_gp3_official_failure": "Original entry timed out; revised runtime has not yet been confirmed in official practice.",
+  "user_reported_race": "Car 63 black-flagged on fifth track-limit breach; user observed unnecessary pit-lane following. Exact source revision and visual cause are unconfirmed.",
+  "behavior_changes": [
+    "Remember confirmed pit service and observed compounds until a new race",
+    "Prefer continuous full-width road at forks and preserve corridor across paved widening",
+    "Reduce speed by 10 percent per track-limit strike down to 60 percent",
+    "Increase camera clear-straight cap from 7.2 to 8.0 m/s without increasing corner/braking allowances"
+  ],
+  "pit_lane_regression_scope": "Synthetic projected-road fork/widening tests only; no incident frame or physical pit replay available",
+  "runtime_tests_passed": 96
+}

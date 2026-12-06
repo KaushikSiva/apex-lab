@@ -59,6 +59,26 @@ class RaceStrategyContractTests(unittest.TestCase):
                              two_compound_satisfied=True, compounds_used=("soft", "medium"))
         self.assertEqual(strategy.decide(obs), (False, None))
 
+    def test_served_stop_survives_later_missing_history(self):
+        strategy = PitStrategy()
+        strategy.decide(observation(tyre_compound="soft"))
+        strategy.decide(observation(pit_status="exit", mandatory_stop_served=True,
+                                   tyre_compound="hard", two_compound_satisfied=True))
+        # Optional history/default flags may be absent or temporarily stale.
+        self.assertEqual(strategy.decide(observation(tyre_compound="hard")), (False, None))
+
+    def test_observed_compound_change_satisfies_two_compounds(self):
+        strategy = PitStrategy()
+        strategy.decide(observation(tyre_compound="soft"))
+        self.assertEqual(strategy.decide(observation(tyre_compound="hard",
+            mandatory_stop_served=True, two_compound_satisfied=False)), (False, None))
+
+    def test_new_race_resets_served_stop_memory(self):
+        strategy = PitStrategy()
+        strategy.decide(observation(mandatory_stop_served=True, two_compound_satisfied=True))
+        strategy.choose_starting_tyre(dict(total_laps=10))
+        self.assertTrue(strategy.decide(observation())[0])
+
 
 if __name__ == "__main__":
     unittest.main()

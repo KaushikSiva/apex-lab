@@ -12,8 +12,14 @@ class PitStrategy:
         self.mandatory = True
         self.require_two = True
         self.available = COMPOUNDS
+        self.stop_served = False
+        self.two_satisfied = False
+        self.used_compounds = set()
 
     def choose_starting_tyre(self, info):
+        self.stop_served = False
+        self.two_satisfied = False
+        self.used_compounds = set()
         self.length = float(info.get("track_length_m", 400))
         laps = int(info.get("total_laps", 10))
         self.mandatory = bool(info.get("mandatory_pit", True))
@@ -40,16 +46,23 @@ class PitStrategy:
 
     def decide(self, observation):
         s = get(observation, "situation")
-        if s is None or not get(s, "pit_window_open", False) or get(s, "pit_requested", False):
+        if s is None:
+            return False, None
+        current = get(s, "tyre_compound", "medium")
+        self.used_compounds.update(get(s, "compounds_used", ()) or ())
+        self.used_compounds.add(current)
+        self.stop_served |= bool(get(s, "mandatory_stop_served", False))
+        self.two_satisfied |= (bool(get(s, "two_compound_satisfied", False))
+                               or len(self.used_compounds) >= 2)
+        if not get(s, "pit_window_open", False) or get(s, "pit_requested", False):
             return False, None
         if get(s, "pit_status", "none") in ("approach", "entry", "service", "exit", "in_pit"):
             return False, None
         lap, laps = get(s, "lap", 0), get(s, "total_laps", 10)
-        current = get(s, "tyre_compound", "medium")
         # The fitted compound is observed even when optional history is empty.
-        used = tuple(dict.fromkeys((*get(s, "compounds_used", ()), current)))
-        two_done = get(s, "two_compound_satisfied", len(set(used)) >= 2)
-        owed = ((self.mandatory and not get(s, "mandatory_stop_served", False))
+        used = tuple(sorted(self.used_compounds))
+        two_done = self.two_satisfied
+        owed = ((self.mandatory and not self.stop_served)
                 or (self.require_two and not two_done))
         wear = get(observation, "tyre_wear")
         if wear is None:
