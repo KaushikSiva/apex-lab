@@ -14,7 +14,7 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(values["brake_margin"], .6)
         self.assertEqual(values["lookahead_max"], 1.75)
         for bad in ({"reaction_s": np.nan}, {"reaction_s": -.1}, {"lookahead_max": np.inf},
-                    {"max_speed": 9}, {"unrecognized": 1}):
+                    {"max_speed": 9}, {"braking": 10}, {"lateral_accel": 11}, {"unrecognized": 1}):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 validate(bad)
 

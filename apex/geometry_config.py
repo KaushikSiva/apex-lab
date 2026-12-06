@@ -4,8 +4,8 @@ import math
 
 PARAMETERS = {
     "max_speed": (6.8, 1, 8),
-    "lateral_accel": (4.2, 1, 8),
-    "braking": (3.4, 1, 8),
+    "lateral_accel": (4.2, 1, 10),
+    "braking": (3.4, 1, 9.5),
     "reaction_s": (.25, .05, .5),
     "brake_margin": (.6, 0, 1.2),
     "lookahead_base": (.9, .5, 1.5),

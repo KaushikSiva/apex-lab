@@ -1,0 +1,566 @@
+{
+  "scope": "public_cpu_camera_practice_only",
+  "track": "Silverstone",
+  "previous_mean_lap_s": 68.64166666666667,
+  "gp2_mean_lap_s": 64.71,
+  "improvement_percent": 5.727813524341396,
+  "runtime_sha256": {
+    "driver.py": "107ece421ef88ee184c5176ccc54f54f81112db5bac6835e94a5e589385f9f85",
+    "apex/policy.py": "d84c83c65229683311825c42dfb3f492fc187befa4fbc107708745f24ae7dfba",
+    "apex/resnet_numpy.py": "5e3e2f219b391b0781be25e499f5101b84bba8a274fbca2277b59ef890bfa8d1",
+    "apex/geometry_config.py": "028269e46e0eabf65cabfce302a1882bac8faefef914801061294b306c0bdb58",
+    "apex/features.py": "543d9e2e81f3c2ef1e7ba1109277afee0c8c1b495941414b876567666d93c624",
+    "apex/runtime.py": "b61713901190f3653eeaf97a5ff661c853a852e205622f083b90272a7194df88",
+    "apex/strategy.py": "1bfa4db587df780db1d67155122f046395fcf366e3ac74734c94256524cd786c",
+    "participants/cv_planner.py": "8f02048e6bea2711d2f311b880a9d03cb7541fe9a76ebdef7832a971256596e1",
+    "participants/pretrained_policy.py": "7f8ca96875f0f772db00bb05ccaca8d64fdb27cd9aa90b1ed3b1a88d7634371a",
+    "participants/tyre_strategy.py": "a64e1a7be332328572cfd052ef95f3b8192f19f3abfd96eec5d1edda2e0de308"
+  },
+  "weights_file_sha256": "92d5ea3e72bdf6e6ec594880129962d8f4dbc0f1176d000586294ed91dee1484",
+  "geometry_parameters": {
+    "max_speed": 8,
+    "lateral_accel": 10,
+    "braking": 9.5,
+    "reaction_s": 0.05,
+    "brake_margin": 0,
+    "lookahead_base": 0.9,
+    "lookahead_gain": 0.22,
+    "lookahead_max": 2.6,
+    "min_distance": 1
+  },
+  "neural_fallback": {
+    "rsi_trial": "r0005-resnet",
+    "previous_selection_score": 0.08989354968070984,
+    "selection_score": 0.08569003641605377,
+    "validation_track": "Spa",
+    "diagnostic": {
+      "kind": "paired_godot_fallback_diagnostic",
+      "scope": "held_out_Spa_offline_labels",
+      "seed": 23000,
+      "weights_sha256": {
+        "gp1": "994efb6abfdd2e9139d17a1fb9865b2d39277156e3cbf53e3019fca825271208",
+        "rsi": "548a56ebf056aa16bd846527df5606f9c51433147e8b8b8ff374aeb6d69e9997"
+      },
+      "shards": [
+        {
+          "path": "Spa_corner.npz",
+          "sha256": "8046e27c910b26e978473219c0287183b4ba85084a5df0d8a623a309cd69a44c",
+          "samples": 200
+        },
+        {
+          "path": "Spa_crash_recovery.npz",
+          "sha256": "b60358fd0ef36f9bedab91730cbf5c0c3a425b37f0186413b5ba698d0ea10fc2",
+          "samples": 200
+        },
+        {
+          "path": "Spa_demo_vision_lap.npz",
+          "sha256": "c6dcb387f8ddafadf634c172d90482b1e5e02da9de30939e8335a2731366af44",
+          "samples": 200
+        },
+        {
+          "path": "Spa_map_reference.npz",
+          "sha256": "537265e49fe8765165b83706bcc1bf3947727ae862d8254f8a55ffb2065572a3",
+          "samples": 200
+        },
+        {
+          "path": "Spa_race_godot.npz",
+          "sha256": "d68b4af63fb377f9eaa62fa6579235f2990dc5f607a5a4cc98122094e0e5dae2",
+          "samples": 200
+        },
+        {
+          "path": "Spa_race_grid.npz",
+          "sha256": "bbd596fcb4bd4cfb131bd365761aa705efab8b61c8fc3ab6625b082c46e14fd6",
+          "samples": 200
+        },
+        {
+          "path": "Spa_race_traffic_tyrewear.npz",
+          "sha256": "9a26e68599d0c229c2c19d91eb63d3cc73ed14bd1cb0c2bd87c8d0c09118386f",
+          "samples": 200
+        },
+        {
+          "path": "Spa_recovery.npz",
+          "sha256": "399faa4e6d66065dc8dfcf4442e57fe75eeaa438231e8b57900f185b256e94c0",
+          "samples": 200
+        },
+        {
+          "path": "Spa_vision_lap.npz",
+          "sha256": "501f0caf7d110db111f18d7ea445f2aa59fab035bab01370f1105f390d7c6928",
+          "samples": 200
+        }
+      ],
+      "race_validated": false,
+      "official_test_evaluated": false,
+      "results": {
+        "gp1": {
+          "all": {
+            "samples": 1800,
+            "steering_mae_rad": 0.037277327861678915,
+            "speed_mae_mps": 0.7696231001615524,
+            "normalized_error": 0.09469810358719567
+          },
+          "traffic_ahead": {
+            "samples": 562,
+            "steering_mae_rad": 0.03843941590862528,
+            "speed_mae_mps": 0.7340401283786815,
+            "normalized_error": 0.09392677790944919
+          },
+          "recovery": {
+            "samples": 598,
+            "steering_mae_rad": 0.04391874135841762,
+            "speed_mae_mps": 0.8428692377131918,
+            "normalized_error": 0.10757775405509651
+          }
+        },
+        "rsi": {
+          "all": {
+            "samples": 1800,
+            "steering_mae_rad": 0.034500547699412784,
+            "speed_mae_mps": 0.7698721508185069,
+            "normalized_error": 0.09124269405042267
+          },
+          "traffic_ahead": {
+            "samples": 562,
+            "steering_mae_rad": 0.0329255298922427,
+            "speed_mae_mps": 0.7245111393334602,
+            "normalized_error": 0.08643885857364464
+          },
+          "recovery": {
+            "samples": 598,
+            "steering_mae_rad": 0.040328733545586304,
+            "speed_mae_mps": 0.8167769352727909,
+            "normalized_error": 0.10145947538653231
+          }
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "candidate": "gp1_release",
+      "track": "Silverstone",
+      "seed": 26001,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 68.7,
+        "sim_time_s": 68.7,
+        "track_limit_excursions": 0,
+        "progress_m": 470.667,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1374,
+        "errors": 0,
+        "p50_ms": 1.1299585,
+        "p99_ms": 2.2828156799999975,
+        "max_ms": 70.532083,
+        "over_50ms": 1,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": [
+        "practice_policy_latency"
+      ]
+    },
+    {
+      "candidate": "gp2_finalist",
+      "track": "Silverstone",
+      "seed": 26001,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 64.71,
+        "sim_time_s": 64.71,
+        "track_limit_excursions": 0,
+        "progress_m": 470.686,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1295,
+        "errors": 0,
+        "p50_ms": 1.122125,
+        "p99_ms": 1.8239894599999957,
+        "max_ms": 3.954375,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp2_finalist",
+      "track": "Silverstone",
+      "seed": 26002,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 64.71,
+        "sim_time_s": 64.71,
+        "track_limit_excursions": 0,
+        "progress_m": 470.686,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1295,
+        "errors": 0,
+        "p50_ms": 1.023666,
+        "p99_ms": 3.001076959999999,
+        "max_ms": 27.282667,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp1_release",
+      "track": "Silverstone",
+      "seed": 26002,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 68.65,
+        "sim_time_s": 68.65,
+        "track_limit_excursions": 0,
+        "progress_m": 470.69,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1373,
+        "errors": 0,
+        "p50_ms": 1.147958,
+        "p99_ms": 1.25959776,
+        "max_ms": 1.899916,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp1_release",
+      "track": "Silverstone",
+      "seed": 26003,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 68.65,
+        "sim_time_s": 68.65,
+        "track_limit_excursions": 0,
+        "progress_m": 470.69,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1373,
+        "errors": 0,
+        "p50_ms": 1.131667,
+        "p99_ms": 1.6937767199999987,
+        "max_ms": 3.397,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp2_finalist",
+      "track": "Silverstone",
+      "seed": 26003,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 64.71,
+        "sim_time_s": 64.71,
+        "track_limit_excursions": 0,
+        "progress_m": 470.686,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1295,
+        "errors": 0,
+        "p50_ms": 1.100458,
+        "p99_ms": 2.571647479999995,
+        "max_ms": 13.637167,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp2_finalist",
+      "track": "Silverstone",
+      "seed": 26004,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 64.71,
+        "sim_time_s": 64.71,
+        "track_limit_excursions": 0,
+        "progress_m": 470.686,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1295,
+        "errors": 0,
+        "p50_ms": 1.007209,
+        "p99_ms": 1.27658052,
+        "max_ms": 1.395541,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp1_release",
+      "track": "Silverstone",
+      "seed": 26004,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 68.55,
+        "sim_time_s": 68.55,
+        "track_limit_excursions": 0,
+        "progress_m": 470.694,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1371,
+        "errors": 0,
+        "p50_ms": 1.125625,
+        "p99_ms": 1.2332963,
+        "max_ms": 1.293834,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp1_release",
+      "track": "Silverstone",
+      "seed": 26005,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 68.65,
+        "sim_time_s": 68.65,
+        "track_limit_excursions": 0,
+        "progress_m": 470.69,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1373,
+        "errors": 0,
+        "p50_ms": 1.063334,
+        "p99_ms": 1.219577,
+        "max_ms": 1.32275,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp2_finalist",
+      "track": "Silverstone",
+      "seed": 26005,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 64.71,
+        "sim_time_s": 64.71,
+        "track_limit_excursions": 0,
+        "progress_m": 470.686,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1295,
+        "errors": 0,
+        "p50_ms": 1.144666,
+        "p99_ms": 1.447307499999998,
+        "max_ms": 12.23475,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp2_finalist",
+      "track": "Silverstone",
+      "seed": 26006,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 64.71,
+        "sim_time_s": 64.71,
+        "track_limit_excursions": 0,
+        "progress_m": 470.686,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1295,
+        "errors": 0,
+        "p50_ms": 1.005083,
+        "p99_ms": 1.3015110199999997,
+        "max_ms": 3.322791,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp1_release",
+      "track": "Silverstone",
+      "seed": 26006,
+      "result": {
+        "track": "Silverstone",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 68.65,
+        "sim_time_s": 68.65,
+        "track_limit_excursions": 0,
+        "progress_m": 470.69,
+        "track_length_m": 470.944
+      },
+      "latency": {
+        "completed_actions": 1373,
+        "errors": 0,
+        "p50_ms": 1.132917,
+        "p99_ms": 1.328389999999999,
+        "max_ms": 9.967042,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    }
+  ],
+  "resolution_stress": {
+    "camera_shape": [
+      240,
+      320,
+      3
+    ],
+    "result": {
+      "track": "Silverstone",
+      "valid": true,
+      "reason": "completed",
+      "laps": 1,
+      "lap_time_s": 65.31,
+      "sim_time_s": 65.31,
+      "track_limit_excursions": 0,
+      "progress_m": 470.674,
+      "track_length_m": 470.944
+    },
+    "latency": {
+      "steps": 1307,
+      "p99_ms": 2.277635540000003,
+      "max_ms": 7.0495,
+      "over_50ms": 0,
+      "includes_serialization_ipc": false
+    },
+    "passed": true,
+    "note": "Same public CPU renderer at a new resolution; not Godot."
+  },
+  "grip_stress": {
+    "kind": "custom_public_physics_stress_not_official",
+    "cases": [
+      {
+        "grip_fraction": 0.8,
+        "physics": [
+          {
+            "original_mu": 1.0489,
+            "stress_mu": 0.83912,
+            "max_acceleration": 9.51
+          }
+        ],
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 72.18,
+          "sim_time_s": 72.18,
+          "track_limit_excursions": 0,
+          "progress_m": 470.64,
+          "track_length_m": 470.944
+        },
+        "max_policy_ms": 1.371959,
+        "over_50ms": 0
+      },
+      {
+        "grip_fraction": 0.6,
+        "physics": [
+          {
+            "original_mu": 1.0489,
+            "stress_mu": 0.6293399999999999,
+            "max_acceleration": 9.51
+          }
+        ],
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 84.01,
+          "sim_time_s": 84.01,
+          "track_limit_excursions": 0,
+          "progress_m": 470.657,
+          "track_length_m": 470.944
+        },
+        "max_policy_ms": 1.301375,
+        "over_50ms": 0
+      }
+    ],
+    "note": "Reduced physical mu with matching observed grip; no real tyres, wear, damage, opponents or pit mechanics."
+  },
+  "selection_notes": [
+    "Discarded the 3 m lookahead / 9.5 lateral setting after two collisions.",
+    "Final braking allowance is 9.5 m/s\u00b2, below the public vehicle acceleration limit of 9.51.",
+    "Larger braking allowances were explored but excluded from the final supported range.",
+    "Lap timing excludes deadline effects: the public simulator does not enforce action deadlines. Per-run latency failures remain recorded."
+  ],
+  "competition_camera_validated": false,
+  "race_traffic_validated": false,
+  "pit_stops_validated": false,
+  "official_submission_validated": false
+}
