@@ -18,6 +18,17 @@ HEAD_FEATURES = 2 * VISION_FEATURES + CONTEXT_SIZE
 HIDDEN = 64
 
 
+class _CheckpointView:
+    def __init__(self, archive, prefix):
+        self.archive, self.prefix = archive, prefix
+
+    def __contains__(self, name):
+        return self.prefix + name in self.archive
+
+    def __getitem__(self, name):
+        return self.archive[self.prefix + name]
+
+
 def weight_shapes():
     shapes = {key: value for key, value in starter_shapes().items() if not key.startswith("head.")}
     shapes.update({"head.0.weight": (HEAD_FEATURES, HIDDEN), "head.0.bias": (HIDDEN,),
@@ -39,13 +50,25 @@ def image_pair(frame, previous, temporal=True):
 
 
 class NumpyPolicy:
-    def __init__(self, directory):
-        with np.load(Path(directory) / CHECKPOINT, allow_pickle=False) as data:
+    def __init__(self, directory, *, _prefix=""):
+        with np.load(Path(directory) / CHECKPOINT, allow_pickle=False) as archive:
+            data = _CheckpointView(archive, _prefix)
             if data["format"].shape != () or data["format"].item() != FORMAT:
                 raise ValueError("Unsupported Apex ResNet checkpoint format")
             if data["temporal"].shape != () or data["temporal"].dtype != np.bool_:
                 raise ValueError("Invalid temporal flag")
             self.temporal = bool(data["temporal"].item())
+            self.member_temporal = self.temporal
+            self.ensemble_fraction = None
+            if "ensemble_fraction" in data:
+                if _prefix:
+                    raise ValueError("Nested policy ensembles are not supported")
+                fraction = data["ensemble_fraction"]
+                if fraction.shape != () or not np.isfinite(fraction).all() or not 0 < float(fraction) < 1:
+                    raise ValueError("Ensemble fraction must be finite and strictly between zero and one")
+                if "ensemble.format" not in data:
+                    raise ValueError("Missing ensemble member checkpoint")
+                self.ensemble_fraction = float(fraction)
             self.speed_cap = float(data["speed_cap"].item())
             if not 0 < self.speed_cap <= 8:
                 raise ValueError("Invalid speed cap")
@@ -72,8 +95,32 @@ class NumpyPolicy:
         self.hidden = np.empty(HIDDEN, dtype=np.float32)
         self.last_frame = None
         self.last_features = None
+        self.ensemble = NumpyPolicy(directory, _prefix="ensemble.") if self.ensemble_fraction is not None else None
+        if self.ensemble is not None:
+            if self.speed_cap != self.ensemble.speed_cap:
+                raise ValueError("Ensemble members must use the same speed cap")
+            self.temporal = self.member_temporal or self.ensemble.temporal
 
     def predict(self, image, features):
+        if self.ensemble is None:
+            return self._predict_single(image, features)
+        if features.shape != (CONTEXT_SIZE,) or not np.isfinite(features).all():
+            raise ValueError("Invalid ResNet observation context")
+        # Each member must see the same history flag used during its training.
+        # In particular, a single-frame model's unused history coefficient must
+        # not become active merely because its partner consumes frame history.
+        own_features = features.copy()
+        if not self.member_temporal:
+            own_features[12] = 0
+        other_features = features.copy()
+        if not self.ensemble.temporal:
+            other_features[12] = 0
+        own = self._predict_single(image, own_features)
+        other = self.ensemble.predict(image, other_features)
+        fraction = self.ensemble_fraction
+        return (1 - fraction) * own + fraction * other
+
+    def _predict_single(self, image, features):
         if image.shape != (HEIGHT, WIDTH, 6) or image.dtype != np.uint8:
             raise ValueError("Expected a 64×96×6 uint8 camera pair")
         if features.shape != (CONTEXT_SIZE,) or not np.isfinite(features).all():
@@ -84,7 +131,7 @@ class NumpyPolicy:
         visual = self.encoder.encode(current, self.weights).copy()
         self.head_features[:VISION_FEATURES] = visual
         delta = self.head_features[VISION_FEATURES:2 * VISION_FEATURES]
-        if not self.temporal or not features[12] or np.array_equal(current, previous):
+        if not self.member_temporal or not features[12] or np.array_equal(current, previous):
             delta.fill(0)
         elif self.last_frame is not None and np.array_equal(previous, self.last_frame):
             np.subtract(visual, self.last_features, out=delta)

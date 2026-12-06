@@ -87,6 +87,46 @@ class ResNetTests(unittest.TestCase):
         finally:
             self.model.temporal = True
 
+    def test_ensemble_matches_independent_torch_predictions_across_history_gaps(self):
+        from race_tools.ensemble_weights import combine
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            save(self.model, root / "static", temporal=False)
+            combine(root / "static", self.directory.name, root / "ensemble", .25)
+            runtime = NumpyPolicy(root / "ensemble")
+            self.assertTrue(runtime.temporal)
+            for current, previous in ((0, None), (1, 0), (2, 0), (3, None)):
+                image = image_pair(self.frames[current], None if previous is None else self.frames[previous])
+                features = context(4, history=previous is not None)
+                temporal_expected = self.expected(image, features)
+                self.model.temporal = False
+                try:
+                    static_expected = self.expected(image, context(4, history=False))
+                finally:
+                    self.model.temporal = True
+                np.testing.assert_allclose(runtime.predict(image, features),
+                    .75 * static_expected + .25 * temporal_expected, atol=3e-6, rtol=3e-5)
+                self.assertEqual(bool(features[12]), previous is not None)
+            self.assertLess((root / "ensemble" / CHECKPOINT).stat().st_size, 25 * 1024**2)
+
+    def test_ensemble_rejects_invalid_weights_and_nested_members(self):
+        from race_tools.ensemble_weights import combine
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for fraction in (0, 1, -1, np.nan):
+                with self.subTest(fraction=fraction), self.assertRaises(ValueError):
+                    combine(self.directory.name, self.directory.name, root / "bad", fraction)
+            combine(self.directory.name, self.directory.name, root / "ensemble", .25)
+            with self.assertRaisesRegex(ValueError, "nested"):
+                combine(root / "ensemble", self.directory.name, root / "nested", .25)
+            with np.load(self.checkpoint) as source:
+                arrays = {key:source[key].copy() for key in source.files}
+            arrays["ensemble_fraction"] = np.float32(.25)
+            (root / "missing").mkdir()
+            np.savez_compressed(root / "missing" / CHECKPOINT, **arrays)
+            with self.assertRaisesRegex(ValueError, "Missing ensemble"):
+                NumpyPolicy(root / "missing")
+
     def test_geometry_blend_preserves_learned_speed_and_yields_to_nearby_traffic(self):
         driver = Drive()
         driver.load(self.directory.name)

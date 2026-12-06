@@ -2,12 +2,20 @@
 
 ## Portal practice
 
-Race 1 has a **15-minute wall-clock practice window**. Open the
+The current [portal tutorial](https://cognition-grand-prix.vercel.app/tutorial)
+describes a **30-minute wall-clock practice window**. Check the live schedule
+and the selected round's garage cutoff, because times can move. Open the
 [team garage](https://cognition-grand-prix.vercel.app/garage) and
 [submit both pinned repositories](SUBMISSION.md#submit-in-the-team-garage).
 Each practice attempt runs solo in its own isolated policy sandbox. You can
 resubmit before the cutoff; the latest entry locks automatically when
 qualifying starts. The race follows with the grid set by qualifying.
+
+Accepted submissions appear under the garage's **Submission history** with a
+receipt. Check its validation status and **Run details**; an email is not needed.
+An open form alone does not confirm that a submission will be accepted. If a
+POST returns HTTP 409, inspect its response and the current round window rather
+than treating the attempt as a receipt.
 
 The practice window is not the simulator's lap budget. An individual portal
 attempt has a 130-second simulated cutoff and can end early when the
@@ -49,7 +57,23 @@ For a single train-and-lap smoke test, run:
 python -m participants.selftest
 ```
 
-## Public Spielberg practice
+## Local public-circuit practice
+
+The [public simulator](https://github.com/Zakee47/cognition-grand-prix-sim)
+can run at any time, independently of portal windows. Install it in a separate
+environment and run from your policy checkout:
+
+```sh
+python -m pip install git+https://github.com/Zakee47/cognition-grand-prix-sim.git
+gp-sim lap --track Spa --policy . --entry-point driver:Drive --weights-dir path/to/weights
+```
+
+Tracks are `Spielberg`, `Silverstone`, `Spa`, and `Zandvoort`. A clean result has
+`"valid": true`, `"reason": "completed"`, and zero `track_limit_excursions`.
+This simulator uses a public CPU camera. It does not validate the official
+Godot camera, race traffic, pit stops or H100 request/reply latency.
+
+## Full scoring checkout (optional)
 
 This is a trusted-local simulator run, not a portal practice attempt.
 

@@ -133,6 +133,23 @@ are saved in `artifacts/race-tools-mps-smoke/local-check.json`. The artificial
 loader microbenchmark is in `artifacts/race-tools-loader-benchmark.json`.
 Neither artifact measures real-circuit pace, H100 latency or official validity.
 
+## Package a prediction ensemble
+
+Two exported ResNet models can share a single offline checkpoint. This combines
+their predictions before action clipping; it does not average learned tensors.
+The base supplies the geometry settings and both models must use the same speed
+cap. Each model keeps its own temporal cache and history behavior.
+
+```sh
+python -m race_tools.ensemble_weights \
+  --base path/to/static-weights --member path/to/temporal-weights \
+  --fraction .25 --output path/to/new-ensemble
+```
+
+The output contains one `apex-resnet.weights.npz`; provenance is written beside
+the output directory. Use a fresh output path, benchmark the combined inference
+cost, and validate both continuous and missing frame history before promotion.
+
 ## Once the real scoring simulator is installed
 
 Follow its `SETUP.md` and Godot setup first. Run with its Python environment from

@@ -1,0 +1,696 @@
+{
+  "scope": "public_cpu_camera_practice_only",
+  "track": "Spa",
+  "previous_mean_lap_s": 76.3,
+  "gp3_mean_lap_s": 76.0,
+  "improvement_percent": 0.3931847968545177,
+  "runtime_sha256": {
+    "driver.py": "107ece421ef88ee184c5176ccc54f54f81112db5bac6835e94a5e589385f9f85",
+    "apex/policy.py": "d84c83c65229683311825c42dfb3f492fc187befa4fbc107708745f24ae7dfba",
+    "apex/resnet_numpy.py": "37b978e29a58946a2b7f6986d1e43f2a3019331b70788ad7acd52013822e912b",
+    "apex/geometry_config.py": "08aea3086812f0efce349a8224427732c29a5c20d0fa09876e27b1d2464bd0ab",
+    "apex/features.py": "543d9e2e81f3c2ef1e7ba1109277afee0c8c1b495941414b876567666d93c624",
+    "apex/runtime.py": "b61713901190f3653eeaf97a5ff661c853a852e205622f083b90272a7194df88",
+    "apex/strategy.py": "1bfa4db587df780db1d67155122f046395fcf366e3ac74734c94256524cd786c",
+    "participants/cv_planner.py": "8f02048e6bea2711d2f311b880a9d03cb7541fe9a76ebdef7832a971256596e1",
+    "participants/pretrained_policy.py": "7f8ca96875f0f772db00bb05ccaca8d64fdb27cd9aa90b1ed3b1a88d7634371a",
+    "participants/tyre_strategy.py": "a64e1a7be332328572cfd052ef95f3b8192f19f3abfd96eec5d1edda2e0de308"
+  },
+  "weights_file_sha256": "34ecfe116cedf9d87f6276ffa7f7e4e4dd6fc3e5078529a0257375de5bce9e38",
+  "geometry_parameters": {
+    "max_speed": 8,
+    "lateral_accel": 10.25,
+    "braking": 9.5,
+    "reaction_s": 0.05,
+    "brake_margin": 0,
+    "lookahead_base": 0.9,
+    "lookahead_gain": 0.22,
+    "lookahead_max": 2.6,
+    "min_distance": 1
+  },
+  "neural_fallback": {
+    "kind": "prediction_ensemble",
+    "static_fraction": 0.75,
+    "temporal_fraction": 0.25,
+    "static_trial": "r0005-resnet",
+    "temporal_trial": "gp3-temporal-002",
+    "validation_track": "Spa",
+    "diagnostic": {
+      "kind": "paired_godot_temporal_fallback_diagnostic",
+      "scope": "held_out_Spa_offline_labels",
+      "seed": 34000,
+      "weights_sha256": {
+        "gp2": "92d5ea3e72bdf6e6ec594880129962d8f4dbc0f1176d000586294ed91dee1484",
+        "gp3": "34ecfe116cedf9d87f6276ffa7f7e4e4dd6fc3e5078529a0257375de5bce9e38"
+      },
+      "shards": [
+        {
+          "path": "Spa_corner.npz",
+          "sha256": "8046e27c910b26e978473219c0287183b4ba85084a5df0d8a623a309cd69a44c",
+          "samples": 200
+        },
+        {
+          "path": "Spa_crash_recovery.npz",
+          "sha256": "b60358fd0ef36f9bedab91730cbf5c0c3a425b37f0186413b5ba698d0ea10fc2",
+          "samples": 200
+        },
+        {
+          "path": "Spa_demo_vision_lap.npz",
+          "sha256": "c6dcb387f8ddafadf634c172d90482b1e5e02da9de30939e8335a2731366af44",
+          "samples": 200
+        },
+        {
+          "path": "Spa_map_reference.npz",
+          "sha256": "537265e49fe8765165b83706bcc1bf3947727ae862d8254f8a55ffb2065572a3",
+          "samples": 200
+        },
+        {
+          "path": "Spa_race_godot.npz",
+          "sha256": "d68b4af63fb377f9eaa62fa6579235f2990dc5f607a5a4cc98122094e0e5dae2",
+          "samples": 200
+        },
+        {
+          "path": "Spa_race_grid.npz",
+          "sha256": "bbd596fcb4bd4cfb131bd365761aa705efab8b61c8fc3ab6625b082c46e14fd6",
+          "samples": 200
+        },
+        {
+          "path": "Spa_race_traffic_tyrewear.npz",
+          "sha256": "9a26e68599d0c229c2c19d91eb63d3cc73ed14bd1cb0c2bd87c8d0c09118386f",
+          "samples": 200
+        },
+        {
+          "path": "Spa_recovery.npz",
+          "sha256": "399faa4e6d66065dc8dfcf4442e57fe75eeaa438231e8b57900f185b256e94c0",
+          "samples": 200
+        },
+        {
+          "path": "Spa_vision_lap.npz",
+          "sha256": "501f0caf7d110db111f18d7ea445f2aa59fab035bab01370f1105f390d7c6928",
+          "samples": 200
+        }
+      ],
+      "race_validated": false,
+      "official_test_evaluated": false,
+      "results": {
+        "available_history": {
+          "gp2": {
+            "all": {
+              "samples": 1800,
+              "steering_mae_rad": 0.03270443341358704,
+              "speed_mae_mps": 0.7776946224768957,
+              "normalized_error": 0.08948645567178978
+            },
+            "traffic_ahead": {
+              "samples": 562,
+              "steering_mae_rad": 0.029636829674246884,
+              "speed_mae_mps": 0.7303697526242809,
+              "normalized_error": 0.08269414663182616
+            },
+            "recovery": {
+              "samples": 598,
+              "steering_mae_rad": 0.03892088574247827,
+              "speed_mae_mps": 0.8270497541363822,
+              "normalized_error": 0.10034171681162171
+            },
+            "has_previous_frame": {
+              "samples": 286,
+              "steering_mae_rad": 0.031742874171551874,
+              "speed_mae_mps": 1.0398784900878693,
+              "normalized_error": 0.10467099834493167
+            }
+          },
+          "gp3": {
+            "all": {
+              "samples": 1800,
+              "steering_mae_rad": 0.03224011834407955,
+              "speed_mae_mps": 0.7465089861883057,
+              "normalized_error": 0.08695695956686854
+            },
+            "traffic_ahead": {
+              "samples": 562,
+              "steering_mae_rad": 0.029233355190895392,
+              "speed_mae_mps": 0.7343420319497798,
+              "normalized_error": 0.08243807098548048
+            },
+            "recovery": {
+              "samples": 598,
+              "steering_mae_rad": 0.03820547358884634,
+              "speed_mae_mps": 0.7595468356856534,
+              "normalized_error": 0.09522851921641126
+            },
+            "has_previous_frame": {
+              "samples": 286,
+              "steering_mae_rad": 0.030617153043018156,
+              "speed_mae_mps": 0.9194248877205216,
+              "normalized_error": 0.09573549678630529
+            }
+          }
+        },
+        "no_history": {
+          "gp2": {
+            "all": {
+              "samples": 1800,
+              "steering_mae_rad": 0.03270443341358704,
+              "speed_mae_mps": 0.7776946224768957,
+              "normalized_error": 0.08948645567178978
+            },
+            "traffic_ahead": {
+              "samples": 562,
+              "steering_mae_rad": 0.029636829674246884,
+              "speed_mae_mps": 0.7303697526242809,
+              "normalized_error": 0.08269414663182616
+            },
+            "recovery": {
+              "samples": 598,
+              "steering_mae_rad": 0.03892088574247827,
+              "speed_mae_mps": 0.8270497541363822,
+              "normalized_error": 0.10034171681162171
+            },
+            "has_previous_frame": {
+              "samples": 286,
+              "steering_mae_rad": 0.031742874171551874,
+              "speed_mae_mps": 1.0398784900878693,
+              "normalized_error": 0.10467099834493167
+            }
+          },
+          "gp3": {
+            "all": {
+              "samples": 1800,
+              "steering_mae_rad": 0.03238118657280696,
+              "speed_mae_mps": 0.7531710174679757,
+              "normalized_error": 0.08754967180775718
+            },
+            "traffic_ahead": {
+              "samples": 562,
+              "steering_mae_rad": 0.029233355190895392,
+              "speed_mae_mps": 0.7343420319497798,
+              "normalized_error": 0.08243807098548048
+            },
+            "recovery": {
+              "samples": 598,
+              "steering_mae_rad": 0.03863009367531682,
+              "speed_mae_mps": 0.7795997726478704,
+              "normalized_error": 0.09701260288463792
+            },
+            "has_previous_frame": {
+              "samples": 286,
+              "steering_mae_rad": 0.031504995042001875,
+              "speed_mae_mps": 0.961353755914248,
+              "normalized_error": 0.09946585354714284
+            }
+          }
+        }
+      }
+    },
+    "packaging": {
+      "kind": "prediction_ensemble",
+      "member_fraction": 0.25,
+      "base_weights_sha256": "85f121c6f72c20fabc6548cc2abc75ac4aa70339c717685421f3b136105b845a",
+      "member_weights_sha256": "28784c1c11df8c704c01d7153172e4627de768b82eaa5df193527bd758c5dcb4",
+      "weights_sha256": "34ecfe116cedf9d87f6276ffa7f7e4e4dd6fc3e5078529a0257375de5bce9e38",
+      "temporal": true,
+      "note": "Blend raw predictions before action clipping. Geometry settings come from the base checkpoint."
+    }
+  },
+  "cases": [
+    {
+      "candidate": "gp2_release",
+      "track": "Spa",
+      "seed": 36001,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 76.3,
+        "sim_time_s": 76.3,
+        "track_limit_excursions": 0,
+        "progress_m": 559.749,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 1526,
+        "errors": 0,
+        "p50_ms": 1.0090835,
+        "p99_ms": 1.235417,
+        "max_ms": 2.0055,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp3_finalist",
+      "track": "Spa",
+      "seed": 36001,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 76.0,
+        "sim_time_s": 76.0,
+        "track_limit_excursions": 0,
+        "progress_m": 559.698,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 1520,
+        "errors": 0,
+        "p50_ms": 1.013458,
+        "p99_ms": 1.3587665199999992,
+        "max_ms": 12.199958,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp3_finalist",
+      "track": "Spa",
+      "seed": 36002,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 76.0,
+        "sim_time_s": 76.0,
+        "track_limit_excursions": 0,
+        "progress_m": 559.698,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 1520,
+        "errors": 0,
+        "p50_ms": 1.248021,
+        "p99_ms": 3.9975780599999995,
+        "max_ms": 17.0075,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp2_release",
+      "track": "Spa",
+      "seed": 36002,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 76.3,
+        "sim_time_s": 76.3,
+        "track_limit_excursions": 0,
+        "progress_m": 559.749,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 1526,
+        "errors": 0,
+        "p50_ms": 1.153479,
+        "p99_ms": 1.73554125,
+        "max_ms": 10.336625,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp2_release",
+      "track": "Spa",
+      "seed": 36003,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 76.3,
+        "sim_time_s": 76.3,
+        "track_limit_excursions": 0,
+        "progress_m": 559.749,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 1526,
+        "errors": 0,
+        "p50_ms": 1.16975,
+        "p99_ms": 2.25205175,
+        "max_ms": 27.569,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp3_finalist",
+      "track": "Spa",
+      "seed": 36003,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 76.0,
+        "sim_time_s": 76.0,
+        "track_limit_excursions": 0,
+        "progress_m": 559.698,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 1520,
+        "errors": 0,
+        "p50_ms": 1.1499165,
+        "p99_ms": 2.61872348,
+        "max_ms": 24.887,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp3_finalist",
+      "track": "Spa",
+      "seed": 36004,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 76.0,
+        "sim_time_s": 76.0,
+        "track_limit_excursions": 0,
+        "progress_m": 559.698,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 1520,
+        "errors": 0,
+        "p50_ms": 1.154604,
+        "p99_ms": 2.4717447299999993,
+        "max_ms": 3.664208,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp2_release",
+      "track": "Spa",
+      "seed": 36004,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 76.3,
+        "sim_time_s": 76.3,
+        "track_limit_excursions": 0,
+        "progress_m": 559.749,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 1526,
+        "errors": 0,
+        "p50_ms": 1.1376665,
+        "p99_ms": 1.2505422499999999,
+        "max_ms": 14.160208,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp2_release",
+      "track": "Spa",
+      "seed": 36005,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 76.3,
+        "sim_time_s": 76.3,
+        "track_limit_excursions": 0,
+        "progress_m": 559.749,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 1526,
+        "errors": 0,
+        "p50_ms": 1.1323124999999998,
+        "p99_ms": 1.26546875,
+        "max_ms": 23.930125,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp3_finalist",
+      "track": "Spa",
+      "seed": 36005,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 76.0,
+        "sim_time_s": 76.0,
+        "track_limit_excursions": 0,
+        "progress_m": 559.698,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 1520,
+        "errors": 0,
+        "p50_ms": 1.140417,
+        "p99_ms": 1.4640157499999995,
+        "max_ms": 4.19575,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp3_finalist",
+      "track": "Spa",
+      "seed": 36006,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 76.0,
+        "sim_time_s": 76.0,
+        "track_limit_excursions": 0,
+        "progress_m": 559.698,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 1520,
+        "errors": 0,
+        "p50_ms": 1.124083,
+        "p99_ms": 1.29125854,
+        "max_ms": 2.790625,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "gp2_release",
+      "track": "Spa",
+      "seed": 36006,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 76.3,
+        "sim_time_s": 76.3,
+        "track_limit_excursions": 0,
+        "progress_m": 559.749,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 1526,
+        "errors": 0,
+        "p50_ms": 1.0193125,
+        "p99_ms": 1.24502075,
+        "max_ms": 14.451042,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    }
+  ],
+  "resolution_stress": {
+    "camera_shape": [
+      240,
+      320,
+      3
+    ],
+    "result": {
+      "track": "Spa",
+      "valid": true,
+      "reason": "completed",
+      "laps": 1,
+      "lap_time_s": 76.83,
+      "sim_time_s": 76.83,
+      "track_limit_excursions": 0,
+      "progress_m": 559.699,
+      "track_length_m": 560.004
+    },
+    "latency": {
+      "steps": 1537,
+      "p99_ms": 1.4627118799999999,
+      "max_ms": 5.947541,
+      "over_50ms": 0,
+      "includes_serialization_ipc": false
+    },
+    "passed": true,
+    "note": "Same public CPU renderer at a new resolution; not Godot."
+  },
+  "grip_stress": {
+    "kind": "custom_public_physics_stress_not_official",
+    "cases": [
+      {
+        "grip_fraction": 0.8,
+        "physics": [
+          {
+            "original_mu": 1.0489,
+            "stress_mu": 0.83912,
+            "max_acceleration": 9.51
+          }
+        ],
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 85.11,
+          "sim_time_s": 85.11,
+          "track_limit_excursions": 0,
+          "progress_m": 559.721,
+          "track_length_m": 560.004
+        },
+        "max_policy_ms": 11.869125,
+        "over_50ms": 0
+      },
+      {
+        "grip_fraction": 0.6,
+        "physics": [
+          {
+            "original_mu": 1.0489,
+            "stress_mu": 0.6293399999999999,
+            "max_acceleration": 9.51
+          }
+        ],
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 98.5,
+          "sim_time_s": 98.5,
+          "track_limit_excursions": 0,
+          "progress_m": 559.709,
+          "track_length_m": 560.004
+        },
+        "max_policy_ms": 13.105584,
+        "over_50ms": 0
+      }
+    ],
+    "note": "Reduced physical mu with matching observed grip; no real tyres, wear, damage, opponents or pit mechanics."
+  },
+  "selection_notes": [
+    "Longer lookahead was rejected after a cutoff and a collision near the final corner.",
+    "Both temporal challengers improved recovery but regressed on sampled traffic examples.",
+    "Checkpoint tensor interpolation worsened validation and was rejected.",
+    "A 25% temporal prediction ensemble improved all recorded diagnostic categories, including missing history.",
+    "The public simulator does not enforce action deadlines; per-run latency failures remain recorded."
+  ],
+  "competition_camera_validated": false,
+  "race_traffic_validated": false,
+  "pit_stops_validated": false,
+  "official_submission_validated": false,
+  "training_challengers": [
+    {
+      "name": "gp3-temporal-001",
+      "config": {
+        "seed": 2026,
+        "warmup_epochs": 3,
+        "finetune_epochs": 9,
+        "batch_size": 64,
+        "temporal": true,
+        "augment": true,
+        "recovery_weight": 2.0,
+        "speed_cap": 8.0,
+        "pretrained": true,
+        "warmup_lr": 0.001,
+        "head_lr": 0.0003,
+        "backbone_lr": 2.5e-05,
+        "global_shuffle": true
+      },
+      "selection_score": 0.08530925959348679,
+      "best_epoch": {
+        "stage": "finetune-layer2",
+        "epoch": 7
+      },
+      "training_seconds": 391.0678896249992,
+      "weights_sha256": "8fd232c7074c49b02d4cad3a14d729071a95357a9b71e85088fb0b58b7f63889"
+    },
+    {
+      "name": "gp3-temporal-002",
+      "config": {
+        "seed": 2026,
+        "warmup_epochs": 3,
+        "finetune_epochs": 9,
+        "batch_size": 64,
+        "temporal": true,
+        "augment": true,
+        "recovery_weight": 2.0,
+        "speed_cap": 8.0,
+        "pretrained": true,
+        "warmup_lr": 0.001,
+        "head_lr": 0.0003,
+        "backbone_lr": 5e-05,
+        "global_shuffle": true
+      },
+      "selection_score": 0.08494153618812561,
+      "best_epoch": {
+        "stage": "finetune-layer2",
+        "epoch": 7
+      },
+      "training_seconds": 460.66663220800183,
+      "weights_sha256": "17756f6f025b7fbbe87fd5051629efbfa313a903e146320bd2b2c2fde8ae5257"
+    }
+  ]
+}
