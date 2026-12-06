@@ -49,6 +49,10 @@ def validate_settings(settings):
         raise ValueError("Synthetic smoke runs must use offline mode")
     if s["mode"] == "track" and not s["scoring"]:
         raise ValueError("Track mode requires --scoring; use --mode offline explicitly without a simulator")
+    if s.get("practice_python"):
+        cutoff = s.get("practice_cutoff", 240)
+        if type(cutoff) not in (int, float) or not math.isfinite(cutoff) or not 0 < cutoff <= 600:
+            raise ValueError("Practice cutoff must be finite and in (0, 600]")
     if (not s["tracks"] or len(set(s["tracks"])) != len(s["tracks"])
             or any(track not in PUBLIC_TRACKS for track in s["tracks"])):
         raise ValueError("Select distinct supported evaluation tracks")
@@ -72,6 +76,7 @@ def description(settings):
     return {"kind": "bounded_adaptive_research", "settings": settings,
         "steps": ["snapshot source and verify data/device", "prepare architecture-specific caches",
                   "train and export candidate", "check contiguous and gapped latency",
+                  *(["record public-camera practice diagnostics"] if settings.get("practice_python") else []),
                   "evaluate paired real tracks" if settings["mode"] == "track" else "rank held-out validation",
                   "retain best verified artifact", "propose a new configuration from measured evidence", "repeat within budget"],
         "will_start_cloud_resources": False, "will_submit": False, "will_edit_source": False,
@@ -124,7 +129,9 @@ class Loop:
                           "remaining_seconds": round(self.remaining(), 1)}), flush=True)
         return run_job(request, directory, source=self.output / "source",
             timeout=min(self.remaining(), self.settings["trial_minutes"] * 60 if seconds is None else seconds),
-            stop_file=self.output / "STOP", lock_fd=self.lock.fileno(), heartbeat=self.heartbeat)
+            stop_file=self.output / "STOP", lock_fd=self.lock.fileno(), heartbeat=self.heartbeat,
+            python_executable=self.settings.get("practice_python")
+                if request["action"] in ("practice_probe", "public_practice") else None)
 
     def verify_artifacts(self):
         if tree_digest(self.output / "source", source=True) != self.state["source"]:
@@ -143,13 +150,19 @@ class Loop:
             raise ValueError("RSI expects the verified raw dataset and builds separate caches for each architecture")
         if s["smoke"] and manifest.get("renderer") != "synthetic":
             raise ValueError("--smoke is reserved for explicitly synthetic data")
-        if s["mode"] == "track":
+        if s["mode"] == "track" or s.get("practice_python"):
             test_names = set(manifest["split"]["test"]["shards"])
             test_tracks = {row["map"] for row in manifest["shards"] if row["path"] in test_names}
             if test_tracks.intersection(s["tracks"]):
                 raise ValueError("RSI cannot tune on official test circuits; choose training/validation tracks")
+        if s["mode"] == "track":
             if not (Path(s["scoring"]) / "simulation/grand_prix/time_trial.py").is_file():
                 raise FileNotFoundError("Organizer scoring checkout is unavailable; track mode cannot promote a champion")
+        if s.get("practice_python"):
+            info = self.job({"action": "practice_probe"})
+            if self.state.get("practice_simulator") and self.state["practice_simulator"] != info:
+                raise IntegrityError("Public simulator changed; start a new research run")
+            self.record(practice_simulator=info)
         result = self.job({"action": "preflight", "data": s["data"], "validation_track": s["validation_track"],
                            "device": s["device"], "smoke": s["smoke"]})
         if self.state.get("data") and self.state["data"] != result["data"]:
@@ -230,6 +243,25 @@ class Loop:
             if row["rejection_reasons"]:
                 row["status"] = "rejected"
             else:
+                if s.get("practice_python"):
+                    plan = {"source": str(self.output / "source"), "entry_point": "driver:Drive",
+                        "candidates": [{"name": row["id"], "weights": row["training"]["weights"]}],
+                        "tracks": s["tracks"], "seeds": s["seeds"], "python": s["practice_python"],
+                        "cutoff_s": s.get("practice_cutoff", 240), "wall_timeout_s": min(180, max(1, time_left()))}
+                    try:
+                        practice = self.job({"action": "public_practice", "plan": plan,
+                            "output": str(attempt / "public-practice")}, seconds=time_left())
+                        if practice.get("plan") != plan or practice.get("scope") != "public_cpu_camera_practice_only":
+                            raise ValueError("Unexpected public practice evidence")
+                        row["public_practice"] = {"report": str(attempt / "public-practice/comparison.json"),
+                            "results": practice["candidates"], "scope": practice["scope"],
+                            "used_for_promotion": False, "competition_camera_validated": False}
+                    except (OSError, ValueError, RuntimeError, TimeoutError) as error:
+                        if isinstance(error, Stopped):
+                            raise
+                        row["public_practice"] = {"error": str(error), "used_for_promotion": False}
+                    self.verify_artifacts()
+                    self.record()
                 best_id = self.state["best_offline"]
                 best = next((item for item in self.state["trials"] if item["id"] == best_id), None)
                 if best is None or row["training"]["selection_score"] < best["training"]["selection_score"] * (1 - s["min_improvement"]):
@@ -275,7 +307,8 @@ class Loop:
         self.pointers()
         print(json.dumps({"trial": row["id"], "status": row["status"], "improved": improved,
             "best_offline": self.state["best_offline"], "champion": self.state["champion"],
-            "rejection_reasons": row["rejection_reasons"], "error": row.get("error")}), flush=True)
+            "rejection_reasons": row["rejection_reasons"], "public_practice": row.get("public_practice"),
+            "error": row.get("error")}), flush=True)
 
     def run(self):
         if self.resume:
@@ -372,6 +405,8 @@ def main():
     parser.add_argument("--data", type=Path)
     parser.add_argument("--mode", choices=("track", "offline"))
     parser.add_argument("--scoring", type=Path)
+    parser.add_argument("--practice-python", type=Path, help="optional public simulator Python; diagnostics only")
+    parser.add_argument("--practice-cutoff", type=float, help="public practice simulated seconds per lap")
     parser.add_argument("--device", choices=("cuda", "mps", "cpu"))
     parser.add_argument("--validation-track")
     parser.add_argument("--architectures", nargs="+", choices=("resnet", "tiny"))
@@ -411,6 +446,8 @@ def main():
                 return value if selected is None else selected
             settings = {"data": str(args.data.expanduser().resolve()),
                 "scoring": str(args.scoring.expanduser().resolve()) if args.scoring else None,
+                "practice_python": str(args.practice_python.expanduser().absolute()) if args.practice_python else None,
+                "practice_cutoff": default("practice_cutoff", 240),
                 "mode": default("mode", "track"), "device": default("device", "cuda"),
                 "validation_track": default("validation_track", "Spa"),
                 "architectures": default("architectures", ["resnet", "tiny"]),
@@ -428,7 +465,7 @@ def main():
             result = Loop(args.output, settings).run()
         summary = {name: result.get(name) for name in ("status", "phase", "active_trial", "used_seconds",
             "best_offline", "champion", "stale_trials", "error")}
-        summary["trials"] = [{key: row.get(key) for key in ("id", "status", "parent", "rejection_reasons")}
+        summary["trials"] = [{key: row.get(key) for key in ("id", "status", "parent", "rejection_reasons", "public_practice")}
                              for row in result["trials"]]
         print(json.dumps(summary, indent=2))
         selected = "champion" if result["settings"]["mode"] == "track" else "best_offline"

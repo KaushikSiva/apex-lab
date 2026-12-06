@@ -3,15 +3,15 @@
 These tools complement `apex/` without changing the submitted driver. They work
 locally, do not submit entries, and do not start paid cloud jobs.
 
-## GPU and dataset release at 6 PM
+## Training hardware and data access
 
-The user confirmed both are released at 6 PM. Before that, prepare code and
-accounts and establish the first submission cutoff with organizers. The public
-page also lists Spielberg practice opening at 6 PM; it does not establish how
-much training time teams receive after access. Do not assume the cutoff.
+The latest organizer update supersedes the earlier 6 PM GPU assumption:
+**no team training GPU is provided**. Use this laptop's MPS device or your own
+cloud/NVIDIA GPU. The training download is in the team garage. Confirm the first
+submission cutoff with organizers and leave time for official portal practice.
 
-Once access arrives, run this from the project root in the provided GPU's
-Python environment (with NumPy and a CUDA-compatible PyTorch already installed):
+Once data access arrives, run this from the project root in your own GPU's
+Python environment (with NumPy and a compatible PyTorch already installed):
 
 ```sh
 python -m race_tools.launch \
@@ -34,6 +34,16 @@ official submission check. Increase training only after measuring actual time
 and baseline behavior. `--device mps` selects the verified laptop fallback.
 
 ## While waiting for access
+
+The public CPU-camera simulator is available now. Install the pinned package in
+a separate environment using `requirements-practice.txt`, then use
+`python -m race_tools.public_sim --sim-python /path/to/sim-env/bin/python
+--candidate baseline=/path/to/weights --track spielberg --seed 7001
+--output /path/to/new/comparison` as one command. The root README contains a full
+recipe and measured Rookie results. Public practice uses 160×120 CPU frames and
+one solo lap; it omits race traffic, pits and tyre strategy. It is a separate
+adapter from the full scoring API described below. Preserve the official test
+circuit for finalist checks rather than tuning against it.
 
 Run the tool tests from the project root:
 

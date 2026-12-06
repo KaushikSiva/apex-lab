@@ -101,6 +101,15 @@ def execute(request):
     if action == "evaluate":
         from race_tools.benchmark import run
         return asyncio.run(run(request["plan"], Path(request["output"])))
+    if action == "practice_probe":
+        from race_tools.public_sim import simulator_info
+        return simulator_info()
+    if action == "practice_lap":
+        from race_tools.public_sim import run_lap
+        return run_lap(request)
+    if action == "public_practice":
+        from race_tools.public_sim import compare
+        return compare(request["plan"], Path(request["output"]))
     if action == "propose":
         return modal_proposal(request)
     raise ValueError(f"Unknown RSI job: {action}")

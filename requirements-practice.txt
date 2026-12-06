@@ -1,0 +1,2 @@
+# Install in a separate environment: this simulator requires NumPy <2.4.
+cognition-grand-prix-sim @ git+https://github.com/Zakee47/cognition-grand-prix-sim.git@e91c1b4f0de0121402864c60c7b5cb87870888aa

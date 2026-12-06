@@ -2,7 +2,7 @@
 
 A camera-driven racer and an experiment loop for Cognition Grand Prix and the Modal autoresearch track.
 
-**Current status:** local prototype, tested on synthetic observations and the starter toy circle. No real-circuit lap, official H100 deadline check, cloud training run, or portal submission has been completed. The organizer simulator is not available to this account and the garage dataset requires team access.
+**Current status:** the public simulator is installed and working. A newly trained Rookie baseline completed four public-camera laps on Spielberg/Spa; our toy-trained Apex checkpoints collided early and need event-data training. Official Godot/H100 checks, race validation and portal submission remain outstanding. The garage dataset requires team access. **No team training GPU is provided**; use local hardware or your own cloud GPU.
 
 ## What is built
 
@@ -49,7 +49,7 @@ Each experiment saves weights, hashes, source-file fingerprints, data provenance
 
 ## Train the pretrained challenger
 
-Use `apex.resnet_train` for ResNet; `apex.train`, `apex.research`, the release launcher and the Modal launcher continue to train the tiny baseline. On the provided GPU, use its CUDA PyTorch installation with a matching torchvision version. The versions in `requirements-train.txt` record the local Python 3.12 environment. Race inference requires only NumPy.
+Use `apex.resnet_train` for ResNet; `apex.train`, `apex.research`, the release launcher and the Modal launcher continue to train the tiny baseline. Use `--device mps` on this laptop or a CUDA-compatible PyTorch/torchvision environment on your own NVIDIA GPU. The versions in `requirements-train.txt` record the local Python 3.12 environment. Race inference requires only NumPy.
 
 Download the ImageNet initialization while training-machine networking is available:
 
@@ -82,13 +82,53 @@ The runtime reuses previous-frame features only when the supplied previous image
 
 Local verification: **52 tests passed**, including Torch/NumPy parity, cache misses, missing history, radar/damage routing, pit behavior and a runtime with Torch imports/network access blocked. A genuine ImageNet-initialized 12-epoch synthetic fit completed in 6.81 s on MPS and finished the toy lap in 170 steps. Its 300-action local p99 was **1.21 ms** with consecutive history and **1.85 ms** with gapped history, including preprocessing but excluding IPC and `Action` construction. The 4,022,960-byte export and detailed results are under local `artifacts/resnet-pretrained-smoke-001/`. These measurements establish pipeline function; they do not measure real-circuit pace or official H100 latency. Keep both candidates until paired real-circuit evaluation selects a reliable winner.
 
+## Run the public simulator now
+
+The [public simulator](https://github.com/Zakee47/cognition-grand-prix-sim) uses a **160×120 CPU camera**, different from the competition's 320×240 Godot view. It runs one solo lap and omits opponents, pits and tyre strategy. Keep its demonstrations, weights and results separate from the garage dataset. Local laps do not replace portal practice before each lock.
+
+Install the pinned simulator in its own environment: it requires NumPy <2.4, while the existing training environment uses NumPy 2.5.5.
+
+```sh
+python3.12 -m venv ../gp-sim-env
+../gp-sim-env/bin/python -m pip install -r requirements-practice.txt
+../gp-sim-env/bin/gp-sim lap --track spielberg --policy . \
+  --weights-dir artifacts/CHOSEN/weights
+```
+
+On this machine it is already installed at `../cognition-grand-prix-sim/.venv/`, pinned to simulator commit `e91c1b4f0de0121402864c60c7b5cb87870888aa`. `requirements-practice.txt` installs that same revision on another machine.
+
+For comparisons with recorded failures, action timing, map/package/source hashes and first/last camera frames:
+
+```sh
+.venv/bin/python -m race_tools.public_sim \
+  --sim-python ../gp-sim-env/bin/python \
+  --candidate tiny=artifacts/TINY/weights --candidate resnet=artifacts/RESNET/weights \
+  --track spielberg --track spa --seed 7001 --seed 7002 \
+  --output artifacts/public-comparison-001
+```
+
+Add `--plan-only` to prepare the matrix. Every scheduled practice lap must complete with zero excursions and no measured policy calls at or above 50 ms to win this **local practice** comparison. Timing excludes rendering/IPC; the public simulator itself does not enforce the official action deadline. A fresh process/driver is used for every case, evaluation order rotates, and source/weight changes invalidate results. The full competition benchmark's `--scoring` API is different from this public package.
+
+Measured with training seeds 0/1 and evaluation seeds 7001/7002:
+
+| Candidate | Spielberg | Spa | Scope |
+| --- | --- | --- | --- |
+| Toy-trained Apex ResNet | Collision at 1.45 s (seed 7001) | Not evaluated | Pipeline weights only |
+| Toy-trained Apex tiny CNN | Collision at 1.15 s (seed 7001) | Not evaluated | Pipeline weights only |
+| Starter CV planner | Valid lap, 76.88 s (seed 7001) | Not evaluated | Camera-only planner |
+| Public-camera Rookie | Valid laps, 71.59 / 71.84 s | Valid laps, 116.21 / 116.09 s | Four clean local laps |
+
+The Rookie was fit locally on 6,854 original/reflected examples from 800 perturbed poses plus a teacher rollout on each of Spielberg/Spa. It uses the starter's documented map teacher **during training only**, with RGB/speed inputs during driving. These are new-seed checks on training circuits, not unseen-track generalization. Reproduce its local-only training with the [public simulator's Rookie recipe](https://github.com/Zakee47/cognition-grand-prix-sim#install-and-drive), adding `--samples 800` to each `demos` command. Our source defaults to Apex, so test the Rookie with `--entry-point participants.rookie_policy:Driver` and its `rookie.weights.npz` directory.
+
+Current local artifacts: `artifacts/public-practice-baseline/weights/` (Rookie weights), `artifacts/public-practice-rookie-check/comparison.json` (four laps), and `artifacts/public-sim-first-check/` (Apex failures). No model or demonstration files were added to Git. The official-race candidate remains unselected until garage-data training and portal checks.
+
 ## Run the autonomous improvement loop
 
 `apex.rsi` runs **train → evaluate → propose → retrain → retain improvements** until its time/trial limit or a plateau. It changes bounded training configurations and learned weights. It does not rewrite its own source. Each run snapshots source, records data/weight hashes, preserves every candidate and links follow-up experiments to their parent.
 
 The default adaptive proposer works without API credentials. It uses the current incumbent, validation/recovery error, failed laps and latency failures to propose untried configurations. It tests both ResNet and tiny baselines before adapting epochs, learning rates, augmentation, history, recovery weighting, batch size, seeds and ResNet's speed cap. Each trial starts from the architecture's normal initialization; resume reuses completed trials, not partially written optimizer state.
 
-On the provided GPU, with the **raw verified dataset** and scoring environment installed:
+On your own NVIDIA GPU, with the **raw verified dataset** and full competition scoring environment installed:
 
 ```sh
 python -m apex.rsi --data /path/to/gp-dataset \
@@ -102,6 +142,8 @@ python -m apex.rsi --data /path/to/gp-dataset \
 Use the scoring environment's Python, `GODOT_BIN`, and display setup (`xvfb-run -a` when required), as described in [race_tools/README.md](race_tools/README.md). Add `--plan-only` to inspect the run before data or GPU access exists. The loop uses the machine where the command runs; it does not allocate cloud resources. Set the time budget to leave room for final checks, uploading and the round lock. The total time limit measures active controller time across resumes, including setup and evaluations. The trial limit covers training and evaluation together per attempt; process cleanup can take an additional second. These are time limits, not a dollar cap.
 
 Without simulator access, use `--mode offline` and omit `--scoring`. That mode saves **best-offline.json** and never creates a track champion. It screens by held-out normalized MAE and requires p99 below 25 ms with no sampled 50 ms misses in both contiguous/gapped history checks. The loop prepares distinct resize caches from the raw data automatically; `--no-cache` trades disk space for repeated preprocessing.
+
+With the public simulator available, add `--practice-python ../gp-sim-env/bin/python --practice-cutoff 240` to either mode. This records public-camera diagnostics for each trained candidate using the separate simulator environment. Its failures and camera-domain metadata appear in `state.json`/`--status`; they **do not promote or reject official/offline candidates** or feed the adaptive proposer, because that would tune Godot models against a different camera. Use `--mode offline --device mps` locally until full scoring access exists. The public simulator's version/source fingerprint is checked on resume. Official test circuits are excluded from these development diagnostics too.
 
 Track mode additionally requires two valid laps on **every** fixed track/seed case, with no reported collisions, worker errors or action timeouts. Each challenger is compared with the incumbent on those same cases. Promotion requires at least a 0.5% improvement in mean paired lap ratio and no case more than 2% slower; use `--min-improvement` and `--max-regression` to set those gates. A challenger that passes every case can replace an incumbent that fails revalidation. Missing or partial results cannot win. Tracks belonging to the dataset's official test split are rejected as tuning targets. Repeated tuning seeds are development cases; reserve fresh seeds/scenarios for finalist validation.
 
@@ -123,7 +165,7 @@ Ctrl-C also stops the active worker. Completed results survive; an interrupted t
 
 For an optional LLM proposer, add `--proposer modal --model-url https://YOUR-SERVICE/v1 --model-name YOUR-MODEL` to a new run, with `MODAL_PROXY_TOKEN_ID` and `MODAL_PROXY_TOKEN_SECRET` set in the shell. Use the endpoint and model from the [Modal Model APIs dashboard instructions](https://modal.com/docs/guide/model-apis). It sends experiment summaries, accepts only validated configuration JSON and records returned token usage. Invalid, repeated or unavailable proposals fall back to the local adaptive proposer. No API credentials are required by default, and authenticated API calls have not been exercised locally.
 
-All **70 local tests passed**. The synthetic loop has been exercised with real subprocess training, ImageNet initialization, NumPy export, adaptive follow-up selection and resume. Across four experiments it retained ResNet and increased fine-tuning, reducing held-out normalized error **0.1007 → 0.0792 → 0.0700**. Resuming ran only the fourth experiment; the first three were preserved. Total active time was 24.14 s on the laptop for this small toy dataset. Evidence is saved locally in `artifacts/rsi-smoke-002/local-check.json`. It correctly keeps these results marked as offline-only. The official simulator integration remains unvalidated until access is available.
+All **78 local tests passed**. The synthetic loop has been exercised with real subprocess training, ImageNet initialization, NumPy export, adaptive follow-up selection and resume. Across four experiments it retained ResNet and increased fine-tuning, reducing held-out normalized error **0.1007 → 0.0792 → 0.0700**. Resuming ran only the fourth experiment; the first three were preserved. Total active time was 24.14 s on the laptop for this small toy dataset. Evidence is saved locally in `artifacts/rsi-smoke-002/local-check.json`. The public-camera diagnostic stage has also run through RSI end to end, preserving its offline-only status, in `artifacts/rsi-public-practice-smoke/`. The full competition scoring integration remains unvalidated.
 
 ## Run on Modal
 
@@ -180,6 +222,7 @@ The user overview requests public GitHub source. Current upstream instructions a
 | `apex/rsi.py`, `apex/rsi_search.py` | Autonomous search, paired promotion and durable experiment state |
 | `apex/rsi_jobs.py`, `apex/rsi_worker.py` | Isolated jobs, deadlines, stop handling and optional Model API proposals |
 | `apex/benchmark.py`, `apex/package.py` | Latency and pinned artifacts |
+| `race_tools/public_sim.py`, `requirements-practice.txt` | Pinned public simulator and separate local-practice evidence |
 | `tests/test_apex.py`, `tests/test_resnet.py` | Parity, history, training, offline runtime, pit and research tests |
 | [COMPETITION_PLAN.md](COMPETITION_PLAN.md) | Priorities and demo evidence |
 

@@ -9,31 +9,35 @@ penalties and zero-point outcomes. Until then, compare finish rate, race
 classification, positions, race time, penalties, damage and pit compliance.
 Model prediction error is a screening metric, not the championship objective.
 
-GPU and dataset access begin at **6 PM Pacific on December 5**, according to
-the user. The public portal also lists first practice opening at 6 PM. The first
-submission cutoff and GPU access method remain unconfirmed. Do not infer a full
-36-hour training window or assume the first cutoff is 6:15 PM.
+The latest organizer update says **no team training GPU is provided**, superseding
+the earlier 6 PM assumption. Use local MPS hardware or our own cloud GPU; the
+training download is in the team garage. A public CPU-camera simulator now allows
+local solo practice at any time. Confirm the first submission cutoff and run
+official portal practice before each lock; do not infer the cutoff from data access.
 
 The current candidates are a 115,242-parameter temporal CNN and a 1,080,386-parameter
 pretrained ResNet challenger, both with CPU NumPy inference and a separate pit
-controller. They have only synthetic/toy driving evidence. The resumable
+controller. Their current synthetic/toy checkpoints collided early in public
+Spielberg practice. A separately trained public-camera Rookie has completed four
+clean Spielberg/Spa laps. The resumable
 `apex.rsi` loop can train, evaluate, propose bounded follow-ups and retain the
 best offline or paired-solo-track candidate; see the root README for commands.
 The racecraft, adaptive pace and contact decisions below are planned experiments;
 they are not implemented, validated race behavior. Prefer a supplied organizer
 checkpoint if it outperforms our candidate on the actual circuit.
 
-## Before the 6 PM release
+## Before the first submission
 
 1. Resolve team access; obtain the first cutoff, points/tie-break table, permitted
-   defensive/contact behavior, GPU access instructions and supported simulator.
+   defensive/contact behavior, data access and official practice instructions.
    Use the organizer's final decisions where an announcement and repository differ.
 2. Prepare source and model repository destinations and authentication. Stage
    source exports and model weights separately. Practice receipt verification as
    soon as the portal permits it. A successful upload is not an accepted entry.
 3. Keep the tested first-checkpoint launcher ready:
    `python -m race_tools.launch --dataset /path/to/released/data --output
-   /path/to/new/run --device cuda --epochs 5` (write this as one shell command).
+   /path/to/new/run --device mps --epochs 5` (write this as one shell command).
+   Use `cuda` on our own NVIDIA training machine.
    For a ZIP, use `--archive` and the current garage `--sha256` instead.
 4. Prepare benchmark matrices and preserve the incumbent's exact source and
    weight hashes. Do not spend the remaining preparation time on a dashboard,
@@ -183,7 +187,9 @@ explicit promotion gates. Local synthetic training and toy laps succeed.
 
 Unvalidated: real-circuit behavior, official worker startup, full race timing,
 traffic/defense/contact tactics, physical pit completion, and portal acceptance.
-Missing access: the released dataset/GPU and supported real simulator. Exact
+Public practice now runs locally, including a separate diagnostic stage in RSI.
+Its CPU camera differs from Godot, so its laps cannot establish official race
+performance. Missing access: the garage dataset and full competition scoring API. Exact
 points, tie-breaks, contact adjudication and the first cutoff remain to confirm.
 
 The Modal demo is secondary to championship progress. Reuse recorded experiments

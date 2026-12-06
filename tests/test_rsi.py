@@ -141,6 +141,11 @@ class FakeLoop(Loop):
             return {"hardware": {"device": "fake"}, "data": {"manifest": digest(Path(request["data"]) / "manifest.json")}}
         if action == "propose":
             raise RuntimeError("Fake unavailable API")
+        if action == "practice_probe":
+            return {"package": "fake-test-only", "camera_backend": "public_cpu"}
+        if action == "public_practice":
+            return {"plan": request["plan"], "scope": "public_cpu_camera_practice_only",
+                    "candidates": {"fake": {"eligible": False, "reason": "collision"}}}
         if action == "cache":
             from apex.rsi_worker import execute
             return execute(request)
@@ -282,6 +287,31 @@ class LoopTests(unittest.TestCase):
             state = json.loads((root / "run/state.json").read_text())
             self.assertEqual(len(state["trials"]), 1)
             self.assertIsNone(state["best_offline"])
+
+    def test_public_camera_diagnostics_cannot_change_offline_or_official_champions(self):
+        for mode in ("offline", "track"):
+            with self.subTest(mode=mode), TemporaryDirectory() as directory:
+                root = Path(directory)
+                self.make(root)
+                state = self.run_quiet(FakeLoop(root / "run", settings(root, mode=mode,
+                    max_trials=1, practice_python="/fake/python", practice_cutoff=120)))
+                evidence = state["trials"][0]["public_practice"]
+                self.assertFalse(evidence["used_for_promotion"])
+                self.assertFalse(evidence["competition_camera_validated"])
+                self.assertEqual(state["best_offline"], "r0001-resnet")
+                self.assertEqual(state["champion"], "r0001-resnet" if mode == "track" else None)
+
+    def test_public_simulator_provenance_change_prevents_resume(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make(root)
+            self.run_quiet(FakeLoop(root / "run", settings(root, max_trials=1, practice_python="/fake/python")))
+            path = root / "run/state.json"
+            state = json.loads(path.read_text())
+            state["practice_simulator"]["camera_backend"] = "changed"
+            path.write_text(json.dumps(state))
+            with self.assertRaisesRegex(IntegrityError, "simulator changed"):
+                self.run_quiet(FakeLoop(root / "run", resume=True))
 
     def test_corrupted_weights_or_snapshot_prevent_resume(self):
         for kind in ("weights", "source"):

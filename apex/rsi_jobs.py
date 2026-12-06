@@ -32,7 +32,8 @@ def terminate_group(process):
     process.wait()
 
 
-def run_job(request, directory, *, source, timeout, stop_file, lock_fd=None, heartbeat=lambda: None):
+def run_job(request, directory, *, source, timeout, stop_file, lock_fd=None, heartbeat=lambda: None,
+            python_executable=None):
     if timeout <= 0:
         raise TimeoutError("RSI time budget exhausted")
     directory = Path(directory)
@@ -42,7 +43,8 @@ def run_job(request, directory, *, source, timeout, stop_file, lock_fd=None, hea
     env = os.environ.copy()
     env.update(PYTHONPATH=str(source), OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", PYTHONUNBUFFERED="1")
     started = time.monotonic()
-    command = [sys.executable, "-m", "apex.rsi_worker", str(directory / "request.json"), str(directory / "result.json")]
+    command = [str(python_executable or sys.executable), "-m", "apex.rsi_worker",
+               str(directory / "request.json"), str(directory / "result.json")]
     with (directory / "worker.log").open("w") as log:
         process = subprocess.Popen(command, cwd=source, env=env, stdout=log, stderr=subprocess.STDOUT,
             start_new_session=True, pass_fds=() if lock_fd is None else (lock_fd,))

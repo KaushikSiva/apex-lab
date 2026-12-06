@@ -32,7 +32,7 @@ def plan(args):
 def check_device(device):
     import torch
     if device == "cuda" and not torch.cuda.is_available():
-        raise RuntimeError("CUDA is unavailable in this Python environment. Run on the provided GPU machine "
+        raise RuntimeError("CUDA is unavailable in this Python environment. Run on your own/cloud NVIDIA GPU "
                            "with its CUDA-compatible PyTorch, or explicitly select --device mps/--device cpu.")
     if device == "mps" and not torch.backends.mps.is_available():
         raise RuntimeError("Apple GPU/MPS is unavailable in this Python environment")
