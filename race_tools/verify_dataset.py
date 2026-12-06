@@ -71,12 +71,16 @@ def verify(root):
         if actual in seen_hashes:
             raise ValueError(f"Duplicate shard contents: {row['path']}")
         seen_hashes.add(actual)
-        if row.get("renderer", manifest.get("renderer")) != "godot":
+        renderer = row.get("renderer", manifest.get("renderer"))
+        expanded_cpu = (manifest.get("renderer") == "godot" and renderer == "numpy"
+                        and row.get("segment_type") == "race_overtake")
+        if renderer != "godot" and not expanded_cpu:
             raise ValueError(f"Expected current Godot data: {row['path']}")
         headers = array_headers(path)
         shape, dtype = headers["frames"]
-        if len(shape) != 4 or shape[1:] != (240, 320, 3) or dtype != np.dtype("uint8") or shape[0] < 1:
-            raise ValueError(f"Expected N×240×320×3 uint8 frames: {row['path']}")
+        expected_shape = (120, 160, 3) if expanded_cpu else (240, 320, 3)
+        if len(shape) != 4 or shape[1:] != expected_shape or dtype != np.dtype("uint8") or shape[0] < 1:
+            raise ValueError(f"Expected N×{expected_shape} uint8 frames: {row['path']}")
         count = shape[0]
         for field, expected in (("speeds", (count,)), ("actions", (count, 2))):
             if headers[field][0] != expected or not np.issubdtype(headers[field][1], np.number):
@@ -97,7 +101,7 @@ def verify(root):
                 expected = row.get(field, manifest.get(field))
                 if field in shard and expected is not None and shard[field].item() != expected:
                     raise ValueError(f"Shard {field} disagrees with manifest: {row['path']}")
-        verified.append({"path": row["path"], "sha256": actual, "frames": count,
+        verified.append({"path": row["path"], "sha256": actual, "frames": count, "renderer": renderer,
                          "track": row["map"], "split": "train" if row["path"] in train else "test",
                          "has_temporal_indices": "episode_ids" in headers and "ticks" in headers,
                          "has_contexts": "contexts" in headers})

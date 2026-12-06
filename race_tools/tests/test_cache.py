@@ -14,6 +14,31 @@ from race_tools.verify_dataset import digest
 
 
 class CacheTests(unittest.TestCase):
+    def test_expanded_cpu_overtaking_is_verified_but_excluded_from_godot_training(self):
+        from race_tools.verify_dataset import verify
+        with TemporaryDirectory() as temporary:
+            raw, cached = Path(temporary) / "raw", Path(temporary) / "cached"
+            manifest = fixture(raw)
+            path = raw / "shards/Spielberg_race_overtake.npz"
+            np.savez(path, frames=np.zeros((2, 120, 160, 3), np.uint8),
+                     speeds=np.ones(2), actions=np.zeros((2, 2)), renderer="numpy",
+                     map="Spielberg", segment_type="race_overtake")
+            manifest["shards"].append({"path": path.name, "map": "Spielberg", "frames": 2,
+                "sha256": digest(path), "renderer": "numpy", "segment_type": "race_overtake"})
+            manifest["split"]["train"]["shards"].append(path.name)
+            (raw / "manifest.json").write_text(json.dumps(manifest))
+            self.assertEqual(verify(raw)["frames"], 8)
+            groups, provenance = dataset_split(raw, "Spa")
+            self.assertEqual([p.name for p in groups["train"]], ["Spielberg.npz"])
+            self.assertEqual(provenance["excluded_other_renderer_shards"], [path.name])
+            with contextlib.redirect_stdout(io.StringIO()):
+                report = prepare(raw, cached, architecture="resnet")
+            self.assertEqual(report["excluded_other_renderer_shards"], [path.name])
+            result = json.loads((cached / "manifest.json").read_text())
+            self.assertEqual(result["total_frames"], 6)
+            self.assertNotIn(path.name, result["split"]["train"]["shards"])
+            self.assertFalse((cached / "shards" / path.name).exists())
+
     def test_resnet_cache_preserves_exact_transform_and_temporal_pairs(self):
         from apex.resnet_numpy import resize
         with TemporaryDirectory() as temporary:

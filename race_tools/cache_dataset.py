@@ -36,6 +36,14 @@ def prepare(dataset, output, *, architecture="tiny"):
         stage = Path(temporary) / "dataset"
         (stage / "shards").mkdir(parents=True)
         result = copy.deepcopy(manifest)
+        excluded = [r["path"] for r in result["shards"]
+                    if r.get("renderer", result["renderer"]) != "godot"]
+        result["shards"] = [r for r in result["shards"] if r["path"] not in excluded]
+        by_name = {r["path"]: r for r in result["shards"]}
+        for split in result["split"].values():
+            split["shards"] = [name for name in split["shards"] if name not in excluded]
+            split["frames"] = sum(by_name[name]["frames"] for name in split["shards"])
+        result["total_frames"] = sum(r["frames"] for r in result["shards"])
         raw_bytes = cached_bytes = 0
         for row in result["shards"]:
             source = dataset / "shards" / row["path"]
@@ -73,6 +81,7 @@ def prepare(dataset, output, *, architecture="tiny"):
             "architecture": architecture, "feature_code_sha256": feature_hashes,
             "source_manifest_sha256": verified["manifest_sha256"],
             "source_verification": verified,
+            "excluded_other_renderer_shards": excluded,
             "labels_and_splits_preserved": True, "compression": "uncompressed_npz",
             "raw_bytes": raw_bytes, "cached_bytes": cached_bytes,
             "preparation_seconds": perf_counter() - started,

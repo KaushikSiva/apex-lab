@@ -31,6 +31,7 @@ def dataset_split(root, validation_track, *, smoke=False):
     if train_tracks & test_tracks or validation_track not in train_tracks:
         raise ValueError("Validation must be a whole training circuit; official test circuits stay untouched")
     groups = {"train": [], "validation": [], "test": []}
+    excluded = []
     hashes = set()
     for row in rows:
         path = (root / "shards" / row["path"]).resolve()
@@ -40,6 +41,9 @@ def dataset_split(root, validation_track, *, smoke=False):
         if sha != row["sha256"] or sha in hashes:
             raise ValueError(f"Checksum mismatch or duplicate shard contents: {row['path']}")
         hashes.add(sha)
+        if row.get("renderer", manifest["renderer"]) != manifest["renderer"]:
+            excluded.append(row["path"])
+            continue
         group = "test" if row["path"] in test_names else (
             "validation" if row["map"] == validation_track else "train")
         groups[group].append(path)
@@ -47,6 +51,7 @@ def dataset_split(root, validation_track, *, smoke=False):
         raise ValueError("Need nonempty train, validation and untouched test groups")
     return groups, {"manifest_sha256": digest(root / "manifest.json"),
                     "renderer": manifest["renderer"], "validation_track": validation_track,
+                    "excluded_other_renderer_shards": excluded,
                     "shards": rows, "split": {k: [p.name for p in v] for k, v in groups.items()}}
 
 
