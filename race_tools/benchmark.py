@@ -33,7 +33,7 @@ def tree_digest(root, *, source=False):
             directories[:] = sorted(d for d in directories if d not in excluded and not d.startswith("."))
         for name in sorted(files):
             path = Path(parent) / name
-            if source and not (path.suffix == ".py" or name in ("requirements.txt", "pyproject.toml")):
+            if source and not (path.suffix == ".py" or name in ("requirements.txt", "requirements-train.txt", "pyproject.toml")):
                 continue
             if path.is_symlink():
                 raise ValueError(f"Use regular staged files, not symlinks: {path}")
@@ -43,7 +43,7 @@ def tree_digest(root, *, source=False):
         raise ValueError(f"No {'Python source' if source else 'weight'} files found: {root}")
     digest = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
     return {"sha256": digest, "files": hashes,
-            "scope": "Python files, requirements.txt, pyproject.toml" if source else "all weight files"}
+            "scope": "Python files, requirements.txt, requirements-train.txt, pyproject.toml" if source else "all weight files"}
 
 
 def percentile(values, percent):

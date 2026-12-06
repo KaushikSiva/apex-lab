@@ -12,6 +12,7 @@ A camera-driven racer and an experiment loop for Cognition Grand Prix and the Mo
 - A separate pit controller that plans a compound change, respects custom pit windows and repeats a pending request until acknowledged. Race behavior still needs simulator validation.
 - Verified shard hashes, whole-circuit validation, recovery-weighted training, synchronized camera/radar mirroring and lighting augmentation. The official test split is excluded from experiment selection.
 - Four reproducible ablations, a local latency gate, bounded H100 jobs on Modal, and a Modal Model API adapter that proposes validated follow-up configs.
+- A resumable autonomous experiment loop for both architectures: measured feedback, bounded proposals, isolated training/evaluation jobs, retained incumbents and paired-track promotion gates.
 - Exact-commit source export with a separate weights directory. Source is [published on GitHub](https://github.com/KaushikSiva/apex-lab); trained model hosting and submission remain outstanding.
 
 The original template instructions are preserved in [STARTER.md](STARTER.md). Its toy baseline still runs as `python -m participants.selftest`. `driver:Drive` selects the architecture from the staged checkpoint: `apex.weights.npz` for the tiny CNN or `apex-resnet.weights.npz` for the ResNet challenger. Stage exactly one; ambiguous directories are rejected. Both use the same pit controller.
@@ -81,6 +82,49 @@ The runtime reuses previous-frame features only when the supplied previous image
 
 Local verification: **52 tests passed**, including Torch/NumPy parity, cache misses, missing history, radar/damage routing, pit behavior and a runtime with Torch imports/network access blocked. A genuine ImageNet-initialized 12-epoch synthetic fit completed in 6.81 s on MPS and finished the toy lap in 170 steps. Its 300-action local p99 was **1.21 ms** with consecutive history and **1.85 ms** with gapped history, including preprocessing but excluding IPC and `Action` construction. The 4,022,960-byte export and detailed results are under local `artifacts/resnet-pretrained-smoke-001/`. These measurements establish pipeline function; they do not measure real-circuit pace or official H100 latency. Keep both candidates until paired real-circuit evaluation selects a reliable winner.
 
+## Run the autonomous improvement loop
+
+`apex.rsi` runs **train → evaluate → propose → retrain → retain improvements** until its time/trial limit or a plateau. It changes bounded training configurations and learned weights. It does not rewrite its own source. Each run snapshots source, records data/weight hashes, preserves every candidate and links follow-up experiments to their parent.
+
+The default adaptive proposer works without API credentials. It uses the current incumbent, validation/recovery error, failed laps and latency failures to propose untried configurations. It tests both ResNet and tiny baselines before adapting epochs, learning rates, augmentation, history, recovery weighting, batch size, seeds and ResNet's speed cap. Each trial starts from the architecture's normal initialization; resume reuses completed trials, not partially written optimizer state.
+
+On the provided GPU, with the **raw verified dataset** and scoring environment installed:
+
+```sh
+python -m apex.rsi --data /path/to/gp-dataset \
+  --output /path/to/gp-research-001 --device cuda \
+  --mode track --scoring /path/to/gp-scoring \
+  --track Spielberg --track Spa --seed 7001 --seed 7002 --seed 7003 \
+  --initial-epochs 12 --max-epochs 40 \
+  --max-trials 8 --max-minutes 120 --trial-minutes 30
+```
+
+Use the scoring environment's Python, `GODOT_BIN`, and display setup (`xvfb-run -a` when required), as described in [race_tools/README.md](race_tools/README.md). Add `--plan-only` to inspect the run before data or GPU access exists. The loop uses the machine where the command runs; it does not allocate cloud resources. Set the time budget to leave room for final checks, uploading and the round lock. The total time limit measures active controller time across resumes, including setup and evaluations. The trial limit covers training and evaluation together per attempt; process cleanup can take an additional second. These are time limits, not a dollar cap.
+
+Without simulator access, use `--mode offline` and omit `--scoring`. That mode saves **best-offline.json** and never creates a track champion. It screens by held-out normalized MAE and requires p99 below 25 ms with no sampled 50 ms misses in both contiguous/gapped history checks. The loop prepares distinct resize caches from the raw data automatically; `--no-cache` trades disk space for repeated preprocessing.
+
+Track mode additionally requires two valid laps on **every** fixed track/seed case, with no reported collisions, worker errors or action timeouts. Each challenger is compared with the incumbent on those same cases. Promotion requires at least a 0.5% improvement in mean paired lap ratio and no case more than 2% slower; use `--min-improvement` and `--max-regression` to set those gates. A challenger that passes every case can replace an incumbent that fails revalidation. Missing or partial results cannot win. Tracks belonging to the dataset's official test split are rejected as tuning targets. Repeated tuning seeds are development cases; reserve fresh seeds/scenarios for finalist validation.
+
+Track mode writes **champion.json** with exact source/weight locations and hashes. This is a solo-track champion. Full traffic, physical pit stops, official sandbox/H100 checks and portal acceptance remain separate requirements. Every candidate keeps using the shared pit controller; the current search does not optimize pit or contact tactics.
+
+Inspect, stop and resume a run:
+
+```sh
+python -m apex.rsi --status /path/to/gp-research-001
+touch /path/to/gp-research-001/STOP
+# After stopping, remove the marker and resume the saved experiment settings:
+rm /path/to/gp-research-001/STOP
+python -m apex.rsi --resume /path/to/gp-research-001
+# Explicitly extend the total budgets when more time is available:
+python -m apex.rsi --resume /path/to/gp-research-001 --max-trials 12 --max-minutes 180
+```
+
+Ctrl-C also stops the active worker. Completed results survive; an interrupted training job restarts in a new attempt directory. Completed training is reused if interruption happened during evaluation. A file lock prevents two controllers from using the same workspace. Source/weight changes invalidate resume; start a fresh run after implementation changes. Worker logs and request/result records are under `jobs/`; `state.json` records failures, proposals, promotions and remaining progress. Best-weight pointers refer to preserved artifacts, so unsuccessful trials do not overwrite them.
+
+For an optional LLM proposer, add `--proposer modal --model-url https://YOUR-SERVICE/v1 --model-name YOUR-MODEL` to a new run, with `MODAL_PROXY_TOKEN_ID` and `MODAL_PROXY_TOKEN_SECRET` set in the shell. Use the endpoint and model from the [Modal Model APIs dashboard instructions](https://modal.com/docs/guide/model-apis). It sends experiment summaries, accepts only validated configuration JSON and records returned token usage. Invalid, repeated or unavailable proposals fall back to the local adaptive proposer. No API credentials are required by default, and authenticated API calls have not been exercised locally.
+
+All **70 local tests passed**. The synthetic loop has been exercised with real subprocess training, ImageNet initialization, NumPy export, adaptive follow-up selection and resume. Across four experiments it retained ResNet and increased fine-tuning, reducing held-out normalized error **0.1007 → 0.0792 → 0.0700**. Resuming ran only the fourth experiment; the first three were preserved. Total active time was 24.14 s on the laptop for this small toy dataset. Evidence is saved locally in `artifacts/rsi-smoke-002/local-check.json`. It correctly keeps these results marked as offline-only. The official simulator integration remains unvalidated until access is available.
+
 ## Run on Modal
 
 The launcher allows at most two concurrent H100 containers and a 30-minute execution timeout per trial. These are execution bounds, not a dollar spending cap; image builds, storage and other charges are separate. No cloud jobs have been launched.
@@ -133,6 +177,8 @@ The user overview requests public GitHub source. Current upstream instructions a
 | `apex/strategy.py` | Pit planning |
 | `apex/data.py`, `apex/train.py` | Data integrity, splitting and training |
 | `apex/research.py`, `apex/propose.py`, `modal_app.py` | Ablations and follow-ups |
+| `apex/rsi.py`, `apex/rsi_search.py` | Autonomous search, paired promotion and durable experiment state |
+| `apex/rsi_jobs.py`, `apex/rsi_worker.py` | Isolated jobs, deadlines, stop handling and optional Model API proposals |
 | `apex/benchmark.py`, `apex/package.py` | Latency and pinned artifacts |
 | `tests/test_apex.py`, `tests/test_resnet.py` | Parity, history, training, offline runtime, pit and research tests |
 | [COMPETITION_PLAN.md](COMPETITION_PLAN.md) | Priorities and demo evidence |

@@ -14,8 +14,11 @@ the user. The public portal also lists first practice opening at 6 PM. The first
 submission cutoff and GPU access method remain unconfirmed. Do not infer a full
 36-hour training window or assume the first cutoff is 6:15 PM.
 
-The current driver is a 115,242-parameter temporal CNN with CPU NumPy inference
-and a separate pit controller. It has only synthetic/toy driving evidence.
+The current candidates are a 115,242-parameter temporal CNN and a 1,080,386-parameter
+pretrained ResNet challenger, both with CPU NumPy inference and a separate pit
+controller. They have only synthetic/toy driving evidence. The resumable
+`apex.rsi` loop can train, evaluate, propose bounded follow-ups and retain the
+best offline or paired-solo-track candidate; see the root README for commands.
 The racecraft, adaptive pace and contact decisions below are planned experiments;
 they are not implemented, validated race behavior. Prefer a supplied organizer
 checkpoint if it outperforms our candidate on the actual circuit.
@@ -174,7 +177,9 @@ the announcement and current starter docs differ on that point.
 Implemented: compact inference, verified data splits, training/export, planned
 pits, a current-compound history fix, dataset intake verification, an exact
 preprocessing cache, a release-time launcher, and a paired solo benchmark with
-deadline/failure accounting. Local synthetic training and toy laps succeed.
+deadline/failure accounting. The autonomous improvement loop connects both model
+families to those tools with time budgets, stop/resume, artifact hashes and
+explicit promotion gates. Local synthetic training and toy laps succeed.
 
 Unvalidated: real-circuit behavior, official worker startup, full race timing,
 traffic/defense/contact tactics, physical pit completion, and portal acceptance.

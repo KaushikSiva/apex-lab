@@ -35,14 +35,14 @@ class DrivingNet(nn.Module):
         return self.head(torch.cat((current, motion, features), dim=1))
 
 
-def training_stage(model, *, finetune=False):
+def training_stage(model, *, finetune=False, warmup_lr=1e-3, head_lr=3e-4, backbone_lr=5e-5):
     """Keep batch-normalization statistics fixed in both stages."""
     model.requires_grad_(False).eval()
     model.head.requires_grad_(True).train()
-    groups = [{"params": model.head.parameters(), "lr": 3e-4 if finetune else 1e-3}]
+    groups = [{"params": model.head.parameters(), "lr": head_lr if finetune else warmup_lr}]
     if finetune:
         model.layer2.requires_grad_(True)
-        groups.append({"params": model.layer2.parameters(), "lr": 5e-5})
+        groups.append({"params": model.layer2.parameters(), "lr": backbone_lr})
     return groups
 
 

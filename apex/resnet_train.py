@@ -26,6 +26,9 @@ class Config:
     recovery_weight: float = 2.0
     speed_cap: float = 8.0
     pretrained: bool = True
+    warmup_lr: float = 1e-3
+    head_lr: float = 3e-4
+    backbone_lr: float = 5e-5
 
     def validate(self):
         if any(type(value) is not int for value in (self.seed, self.warmup_epochs, self.finetune_epochs, self.batch_size)):
@@ -36,6 +39,8 @@ class Config:
             raise ValueError("Invalid batch size, recovery weight or speed cap")
         if any(type(value) is not bool for value in (self.temporal, self.augment, self.pretrained)):
             raise ValueError("Temporal, augment and pretrained must be booleans")
+        if any(not 1e-6 <= value <= 0.01 for value in (self.warmup_lr, self.head_lr, self.backbone_lr)):
+            raise ValueError("Learning rates must be in [0.000001, 0.01]")
 
 
 def run(dataset, output, *, validation_track="Spa", device="cuda", config=None, smoke=False):
@@ -87,7 +92,8 @@ def run(dataset, output, *, validation_track="Spa", device="cuda", config=None, 
     for finetune, epochs in ((False, config.warmup_epochs), (True, config.finetune_epochs)):
         if not epochs:
             continue
-        optimizer = torch.optim.AdamW(training_stage(model, finetune=finetune), weight_decay=1e-4)
+        optimizer = torch.optim.AdamW(training_stage(model, finetune=finetune,
+            warmup_lr=config.warmup_lr, head_lr=config.head_lr, backbone_lr=config.backbone_lr), weight_decay=1e-4)
         for epoch in range(epochs):
             # Frozen running statistics preserve ImageNet normalization at small batches.
             model.eval()
