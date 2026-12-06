@@ -1,0 +1,219 @@
+{
+  "scope": "GP4 traffic guard; official practice timeout still unresolved",
+  "base_source_commit": "dd4a893e94877d13cb60457dc914cd6fb5879bda",
+  "weights_commit_unchanged": "69cc6e77a5c852b38a2b8b8cad24db6b769c5993",
+  "weights_file_sha256": "e577138afe376576dab40a4381e086c2872c6c507fa2b9cac27f9036f07cf72a",
+  "runtime_sha256": {
+    "driver.py": "107ece421ef88ee184c5176ccc54f54f81112db5bac6835e94a5e589385f9f85",
+    "apex/policy.py": "cda4f832a2f83a7d471c9de0c52427903ec2165b6d4fbb6fbecfb1796210655d",
+    "apex/resnet_numpy.py": "37b978e29a58946a2b7f6986d1e43f2a3019331b70788ad7acd52013822e912b",
+    "apex/geometry_config.py": "08aea3086812f0efce349a8224427732c29a5c20d0fa09876e27b1d2464bd0ab",
+    "apex/features.py": "543d9e2e81f3c2ef1e7ba1109277afee0c8c1b495941414b876567666d93c624",
+    "apex/runtime.py": "b61713901190f3653eeaf97a5ff661c853a852e205622f083b90272a7194df88",
+    "apex/strategy.py": "92df424f5ccba088edc43e0fa2109a6b703305a7dca6081cf1414fa948042559",
+    "participants/cv_planner.py": "421476c8d76fc2363c9ccfb5766a48851e3d986077bad16969d61feb64490ae2",
+    "participants/pretrained_policy.py": "528faa8a606e4e27f7cb9e3b8c80a86ed0b37949f319de4fd55b1d1a59a02668",
+    "participants/tyre_strategy.py": "a64e1a7be332328572cfd052ef95f3b8192f19f3abfd96eec5d1edda2e0de308",
+    "apex/traffic.py": "f2b9b8503df33568e6d61962b87bf2cf26240600e2c1e7ec73debe45eb2772d7"
+  },
+  "GP2_report": {
+    "at_fault_contacts": 3,
+    "contact_limit": 3,
+    "track_wall_strikes": 1,
+    "held_late_replies": 0,
+    "race_max_action_ms": 42.125032,
+    "code_revision_confirmed": false
+  },
+  "GP3_report": {
+    "at_fault_contacts": 0,
+    "track_wall_strikes": 5,
+    "strike_limit": 5,
+    "held_late_replies": 0,
+    "race_max_action_ms": 37.08566,
+    "code_revision_confirmed": false
+  },
+  "GP4_original_practice": {
+    "status": "driver_timeout",
+    "pins_confirmed_by_user": true,
+    "telemetry_received": false,
+    "root_cause": "unknown"
+  },
+  "guard": "Post-process both policies with dimension/heading-aware radar clearance, grip-scaled stopping speed and side-by-side steering restraint",
+  "tradeoff": "Conservative stationary-obstacle speed limit may sacrifice pace behind moving cars",
+  "tests_passed": 104,
+  "traffic_regression_tests": 8,
+  "traffic_test_scope": "Synthetic observations and one-dimensional braking scenarios; not an official wheel-to-wheel race",
+  "local_runs": [
+    {
+      "seed": 51001,
+      "result": {
+        "track": "Zandvoort",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 57.51,
+        "sim_time_s": 57.51,
+        "track_limit_excursions": 0,
+        "progress_m": 345.057,
+        "track_length_m": 345.319
+      },
+      "latency": {
+        "completed_actions": 1151,
+        "errors": 0,
+        "p50_ms": 1.149708,
+        "p99_ms": 1.589896,
+        "max_ms": 4.58475,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "seed": 51002,
+      "result": {
+        "track": "Zandvoort",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 57.38,
+        "sim_time_s": 57.38,
+        "track_limit_excursions": 0,
+        "progress_m": 345.053,
+        "track_length_m": 345.319
+      },
+      "latency": {
+        "completed_actions": 1148,
+        "errors": 0,
+        "p50_ms": 1.164854,
+        "p99_ms": 1.43163748,
+        "max_ms": 3.003083,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    }
+  ],
+  "resolution": {
+    "camera_shape": [
+      240,
+      320,
+      3
+    ],
+    "result": {
+      "track": "Zandvoort",
+      "valid": true,
+      "reason": "completed",
+      "laps": 1,
+      "lap_time_s": 57.36,
+      "sim_time_s": 57.36,
+      "track_limit_excursions": 0,
+      "progress_m": 345.042,
+      "track_length_m": 345.319
+    },
+    "latency": {
+      "steps": 1148,
+      "p99_ms": 1.51353,
+      "max_ms": 1.691416,
+      "over_50ms": 0,
+      "includes_serialization_ipc": false
+    },
+    "passed": true
+  },
+  "linux_controls": {
+    "numpy": "1.26.4",
+    "old_limiter_threads_after_request": 8,
+    "threads": [
+      1
+    ],
+    "configured": [
+      {
+        "library": "libopenblas64_p-r0-0cf96a72.3.23.dev.so",
+        "setter": "openblas_set_num_threads64_",
+        "threads": 1
+      }
+    ],
+    "cases": {
+      "road": {
+        "p50_ms": 4.120449499999999,
+        "p95_ms": 4.5379584500000005,
+        "max_ms": 7.04453,
+        "over_50ms": 0
+      },
+      "missing_road": {
+        "p50_ms": 5.5625800000000005,
+        "p95_ms": 6.125067550000001,
+        "max_ms": 6.86022,
+        "over_50ms": 0
+      },
+      "traffic": {
+        "p50_ms": 5.6886,
+        "p95_ms": 6.719092000000001,
+        "max_ms": 9.04615,
+        "over_50ms": 0
+      }
+    },
+    "official_runner_validated": false,
+    "scope": "separate_one_cpu_linux_container_no_worker_IPC"
+  },
+  "custom_roundtrip_numpy_1_26_4": {
+    "scope": "custom_one_CPU_Linux_JSON_base64_subprocess_roundtrip_not_official_worker",
+    "cases": {
+      "road": {
+        "p50_ms": 8.7644375,
+        "p95_ms": 10.082512799999998,
+        "max_ms": 11.943663,
+        "over_50ms": 0,
+        "calls": 200
+      },
+      "missing_road": {
+        "p50_ms": 12.971841,
+        "p95_ms": 14.7005606,
+        "max_ms": 29.859337,
+        "over_50ms": 0,
+        "calls": 200
+      },
+      "traffic": {
+        "p50_ms": 12.270641999999999,
+        "p95_ms": 14.54393185,
+        "max_ms": 23.175539,
+        "over_50ms": 0,
+        "calls": 200
+      }
+    },
+    "official_practice_passed": false
+  },
+  "custom_roundtrip_numpy_2_3_5": {
+    "scope": "custom_one_CPU_Linux_JSON_base64_subprocess_roundtrip_not_official_worker",
+    "cases": {
+      "road": {
+        "p50_ms": 4.7664795,
+        "p95_ms": 6.173119949999997,
+        "max_ms": 10.320272,
+        "over_50ms": 0,
+        "calls": 200
+      },
+      "missing_road": {
+        "p50_ms": 8.7913865,
+        "p95_ms": 11.74583425,
+        "max_ms": 12.491363,
+        "over_50ms": 0,
+        "calls": 200
+      },
+      "traffic": {
+        "p50_ms": 7.495623999999999,
+        "p95_ms": 10.227096149999996,
+        "max_ms": 12.784571,
+        "over_50ms": 0,
+        "calls": 200
+      }
+    },
+    "official_practice_passed": false
+  },
+  "official_practice_passed": false,
+  "official_traffic_validated": false,
+  "timeout_fixed": false
+}

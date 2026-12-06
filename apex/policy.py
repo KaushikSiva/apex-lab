@@ -5,6 +5,7 @@ import numpy as np
 from .features import context, get
 from .runtime import load_runtime
 from .strategy import PitStrategy
+from .traffic import protect_traffic
 
 
 class Drive:
@@ -57,7 +58,9 @@ class Drive:
                 geometric = (steer, planned_speed * float(np.sqrt(grip)))
                 if fraction == 1 and speed_fraction == 1:
                     pit, compound = self.strategy.decide(observation)
-                    return steer, min(getattr(self.model, "speed_cap", 8), geometric[1]) * strike_factor, pit, compound
+                    steer, speed = protect_traffic(observation, steer,
+                        min(getattr(self.model, "speed_cap", 8), geometric[1]) * strike_factor)
+                    return steer, speed, pit, compound
         previous = get(observation, "previous_frame") if self.model.temporal else None
         image = self.image_pair(get(observation, "frame"), previous, self.model.temporal)
         features = context(get(observation, "speed_mps"), wear=get(observation, "tyre_wear"),
@@ -73,7 +76,8 @@ class Drive:
             speed = min(getattr(self.model, "speed_cap", 8),
                         (1 - speed_fraction) * speed + speed_fraction * geometric[1])
         pit, compound = self.strategy.decide(observation)
-        return steering, speed * strike_factor, pit, compound
+        steering, speed = protect_traffic(observation, steering, speed * strike_factor)
+        return steering, speed, pit, compound
 
     def drive(self, observation):
         from simulation.grand_prix.policy import Action
