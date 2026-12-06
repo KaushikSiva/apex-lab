@@ -14,6 +14,29 @@ from race_tools.verify_dataset import digest
 
 
 class CacheTests(unittest.TestCase):
+    def test_resnet_cache_preserves_exact_transform_and_temporal_pairs(self):
+        from apex.resnet_numpy import resize
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            raw, cached = root / "raw", root / "cached"
+            manifest = fixture(raw)
+            path = raw / "shards/Spielberg.npz"
+            with np.load(path) as shard:
+                arrays = dict(shard)
+            arrays["frames"] = np.random.default_rng(12).integers(0, 256, (2, 240, 320, 3), dtype=np.uint8)
+            np.savez(path, **arrays)
+            manifest["shards"][0]["sha256"] = digest(path)
+            (raw / "manifest.json").write_text(json.dumps(manifest))
+            with contextlib.redirect_stdout(io.StringIO()):
+                report = prepare(raw, cached, architecture="resnet")
+            self.assertEqual(report["image_shape"], [64, 96, 3])
+            self.assertEqual(report["architecture"], "resnet")
+            self.assertEqual(len(report["feature_code_sha256"]), 2)
+            before = load_shard(path, resize_fn=resize)
+            after = load_shard(cached / "shards/Spielberg.npz", resize_fn=resize)
+            for expected, actual in zip(before, after):
+                np.testing.assert_array_equal(actual, expected)
+
     def test_cache_is_bit_exact_for_training_and_preserves_holdout(self):
         with TemporaryDirectory() as temporary:
             raw, cached = Path(temporary) / "raw", Path(temporary) / "cached"

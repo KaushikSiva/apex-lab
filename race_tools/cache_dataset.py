@@ -9,11 +9,19 @@ from time import perf_counter
 
 import numpy as np
 
-from apex.features import HEIGHT, WIDTH, resize
 from .verify_dataset import digest, verify
 
 
-def prepare(dataset, output):
+def prepare(dataset, output, *, architecture="tiny"):
+    root = Path(__file__).resolve().parents[1]
+    if architecture == "tiny":
+        from apex.features import HEIGHT, WIDTH, resize
+        feature_paths = [root / "apex/features.py"]
+    elif architecture == "resnet":
+        from apex.resnet_numpy import HEIGHT, WIDTH, resize
+        feature_paths = [root / "apex/resnet_numpy.py", root / "participants/pretrained_policy.py"]
+    else:
+        raise ValueError("Choose the tiny or resnet cache architecture")
     dataset, output = Path(dataset).resolve(), Path(output).resolve()
     if output.exists():
         raise FileExistsError(f"Choose a new cache directory: {output}")
@@ -21,8 +29,7 @@ def prepare(dataset, output):
         raise ValueError("Place the derived cache outside the raw dataset directory")
     verified = verify(dataset)
     manifest = json.loads((dataset / "manifest.json").read_text())
-    feature_path = Path(__file__).resolve().parents[1] / "apex/features.py"
-    feature_hash = digest(feature_path)
+    feature_hashes = {str(p.relative_to(root)): digest(p) for p in feature_paths}
     started = perf_counter()
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".gp-cache-", dir=output.parent) as temporary:
@@ -52,7 +59,7 @@ def prepare(dataset, output):
             row["sha256"] = digest(destination)
             row["bytes"] = destination.stat().st_size
             print(json.dumps({"cached": row["path"], "frames": len(resized)}), flush=True)
-        if digest(feature_path) != feature_hash:
+        if any(digest(root / path) != expected for path, expected in feature_hashes.items()):
             raise RuntimeError("The resize implementation changed while building the cache")
         if digest(dataset / "manifest.json") != verified["manifest_sha256"]:
             raise RuntimeError("The raw manifest changed while building the cache")
@@ -63,7 +70,7 @@ def prepare(dataset, output):
         result["total_bytes"] = cached_bytes
         result["preprocessing"] = {
             "kind": "apex_camera_resize_cache", "image_shape": [HEIGHT, WIDTH, 3],
-            "feature_code_sha256": feature_hash,
+            "architecture": architecture, "feature_code_sha256": feature_hashes,
             "source_manifest_sha256": verified["manifest_sha256"],
             "source_verification": verified,
             "labels_and_splits_preserved": True, "compression": "uncompressed_npz",
@@ -79,9 +86,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--architecture", choices=("tiny", "resnet"), default="tiny")
     args = parser.parse_args()
     try:
-        report = prepare(args.dataset, args.output)
+        report = prepare(args.dataset, args.output, architecture=args.architecture)
     except (OSError, ValueError, KeyError, RuntimeError) as error:
         parser.exit(1, f"Cache preparation failed: {error}\n")
     print(json.dumps(report, indent=2))

@@ -8,7 +8,7 @@ import subprocess
 import tarfile
 
 from .data import digest
-from .model import CHECKPOINT, NumpyPolicy
+from .runtime import load_runtime
 
 
 def main():
@@ -22,16 +22,16 @@ def main():
     if git("status", "--porcelain").strip():
         parser.error("Commit reviewed source changes before exporting an exact pin")
     sha = git("rev-parse", "HEAD").decode().strip()
-    NumpyPolicy(args.weights)  # Validate the checkpoint before exporting anything.
+    _, _, checkpoint = load_runtime(args.weights)  # Validate before exporting anything.
     args.output.mkdir(parents=True, exist_ok=False)
     source, weights = args.output / "source", args.output / "weights"
     source.mkdir()
     weights.mkdir()
     with tarfile.open(fileobj=io.BytesIO(git("archive", "--format=tar", sha))) as archive:
         archive.extractall(source, filter="data")
-    shutil.copyfile(args.weights / CHECKPOINT, weights / CHECKPOINT)
-    manifest = {"source_commit": sha, "entry_point": "driver:Drive", "weights_file": CHECKPOINT,
-                "weights_file_sha256": digest(weights / CHECKPOINT),
+    shutil.copyfile(args.weights / checkpoint, weights / checkpoint)
+    manifest = {"source_commit": sha, "entry_point": "driver:Drive", "weights_file": checkpoint,
+                "weights_file_sha256": digest(weights / checkpoint),
                 "github_repo_url": None, "huggingface_repo_url": None, "huggingface_commit": None,
                 "official_check_passed": False, "portal_submitted": False}
     (args.output / "submission.json").write_text(json.dumps(manifest, indent=2) + "\n")

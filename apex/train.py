@@ -9,7 +9,7 @@ import time
 import numpy as np
 
 from .data import batches, dataset_split, digest
-from .features import MIRROR_INDICES
+from .features import MIRROR_INDICES, resize as default_resize
 from .model import CHECKPOINT, make_model, save
 
 
@@ -53,13 +53,13 @@ def tensors(batch, device, *, rng=None, augment=False):
             torch.from_numpy(recovery.astype(np.float32)).to(device))
 
 
-def evaluate(model, paths, config, device):
+def evaluate(model, paths, config, device, *, resize_fn=default_resize):
     import torch
     errors = []
     recovery_errors = []
     model.eval()
     with torch.inference_mode():
-        for batch in batches(paths, config.batch_size, temporal=config.temporal):
+        for batch in batches(paths, config.batch_size, temporal=config.temporal, resize_fn=resize_fn):
             images, features, targets, recovery = tensors(batch, device)
             prediction = model(images, features).cpu().numpy()
             error = np.abs(prediction - targets.cpu().numpy())

@@ -1,5 +1,7 @@
 """Offline NumPy worker for the truncated ImageNet ResNet-18 starter."""
 
+from __future__ import annotations
+
 import ctypes
 from functools import lru_cache
 import os
@@ -7,8 +9,6 @@ from pathlib import Path
 
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
-
-from simulation.grand_prix.policy import Action, Observation
 
 HEIGHT, WIDTH = 64, 96
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
@@ -124,7 +124,8 @@ class _Inference:
         self.hidden = np.empty(HIDDEN, dtype=np.float32)
         self.action = np.empty(2, dtype=np.float32)
 
-    def predict(self, frame, speed_mps, weights):
+    def encode(self, frame, weights):
+        """Return spatial image features; the reusable buffer changes on the next call."""
         offsets = _resize_offsets(*frame.shape[:2])
         np.take(frame.reshape(-1, 3), offsets, axis=0, out=self.rgb, mode="clip")
         np.divide(self.resized, np.float32(255), out=self.image)
@@ -140,6 +141,10 @@ class _Inference:
             x += skip
             _relu(x)
         x.reshape(4, 2, 6, 2, 128).mean(axis=(1, 3), out=self.pooled)
+        return self.features[:-1]
+
+    def predict(self, frame, speed_mps, weights):
+        self.encode(frame, weights)
         self.features[-1] = speed_mps / SPEED_SCALE
         _affine(self.features, weights, "head.0", self.hidden)
         _affine(_relu(self.hidden), weights, "head.2", self.action)
@@ -191,6 +196,8 @@ class Driver:
             self.inference.predict(frame, 0, self.weights)
 
     def drive(self, observation: Observation) -> Action:
+        from simulation.grand_prix.policy import Action
+
         steer, speed = self.inference.predict(observation.frame, observation.speed_mps, self.weights)
         return Action(
             float(np.clip(steer, -1, 1)) * STEER_SCALE,

@@ -57,13 +57,13 @@ def history_indices(episodes, ticks):
     return result
 
 
-def load_shard(path, *, temporal=True):
+def load_shard(path, *, temporal=True, resize_fn=resize):
     with np.load(path, allow_pickle=False) as shard:
         frames = shard["frames"]
         n = len(frames)
         if not n:
             raise ValueError(f"Empty shard: {path}")
-        images = np.stack([resize(frame) for frame in frames])
+        images = np.stack([resize_fn(frame) for frame in frames])
         speeds = shard["speeds"]
         targets = shard["actions"].astype(np.float32)
         if targets.shape != (n, 2) or speeds.shape != (n,) or not np.isfinite(targets).all():
@@ -85,10 +85,10 @@ def load_shard(path, *, temporal=True):
     return images, np.asarray(features), targets / np.array([0.4, 8], np.float32), indices, recovery
 
 
-def batches(paths, batch_size, *, temporal=True, rng=None):
+def batches(paths, batch_size, *, temporal=True, rng=None, resize_fn=resize):
     order = rng.permutation(len(paths)) if rng is not None else range(len(paths))
     for index in order:
-        images, features, labels, history, recovery = load_shard(paths[index], temporal=temporal)
+        images, features, labels, history, recovery = load_shard(paths[index], temporal=temporal, resize_fn=resize_fn)
         rows = rng.permutation(len(images)) if rng is not None else np.arange(len(images))
         for start in range(0, len(rows), batch_size):
             selected = rows[start:start + batch_size]

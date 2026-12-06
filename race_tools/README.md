@@ -100,6 +100,12 @@ rejects its smaller image dimensions. Retain the verified raw data. Build and
 upload the cache outside the source/weights repositories; no GPU is needed for
 this step. The parity test compares every training-loader output before/after.
 
+For the pretrained challenger, add `--architecture resnet` and use a separate
+output directory. This preserves ResNet's exact 64×96 resize and records both
+transform source hashes. Pass that cache to `apex.resnet_train`; the tiny
+trainer/launcher use the default 60×80 cache. See the root README for the
+pretrained download, two-stage fit, and gapped-history latency check.
+
 The Apple GPU training/export path has also been exercised locally on synthetic
 data. After the real data is downloaded, a first local fit can start with:
 

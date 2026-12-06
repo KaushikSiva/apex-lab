@@ -7,13 +7,14 @@ A camera-driven racer and an experiment loop for Cognition Grand Prix and the Mo
 ## What is built
 
 - A 115,242-parameter temporal CNN predicting steering and target speed from RGB frames, speed, optional car state and four radar slots.
+- A 1,080,386-parameter challenger using an ImageNet-pretrained ResNet-18 through layer2, shared current/previous-frame encoding, motion features and the same car-state/radar inputs. It warms up the driving head, then fine-tunes layer2.
 - NumPy-only race inference. PyTorch is used during training; the worker loads staged weights without downloads or credentials.
 - A separate pit controller that plans a compound change, respects custom pit windows and repeats a pending request until acknowledged. Race behavior still needs simulator validation.
 - Verified shard hashes, whole-circuit validation, recovery-weighted training, synchronized camera/radar mirroring and lighting augmentation. The official test split is excluded from experiment selection.
 - Four reproducible ablations, a local latency gate, bounded H100 jobs on Modal, and a Modal Model API adapter that proposes validated follow-up configs.
-- Exact-commit source export with a separate weights directory. Source/model hosting and submission remain outstanding.
+- Exact-commit source export with a separate weights directory. Source is [published on GitHub](https://github.com/KaushikSiva/apex-lab); trained model hosting and submission remain outstanding.
 
-The original template instructions are preserved in [STARTER.md](STARTER.md). Its toy baseline still runs as `python -m participants.selftest`. `driver:Drive` now points to Apex and requires `apex.weights.npz`.
+The original template instructions are preserved in [STARTER.md](STARTER.md). Its toy baseline still runs as `python -m participants.selftest`. `driver:Drive` selects the architecture from the staged checkpoint: `apex.weights.npz` for the tiny CNN or `apex-resnet.weights.npz` for the ResNet challenger. Stage exactly one; ambiguous directories are rejected. Both use the same pit controller.
 
 ## Run locally
 
@@ -44,6 +45,41 @@ Get the pinned race-one ZIP from the [team garage](https://cognition-grand-prix.
 Use `cpu` for a small wiring check or `cuda` on NVIDIA. Holding out Spa within the organizer training split leaves Zandvoort's official test split untouched. Manifest renderer checks reject legacy NumPy data. Correct race-one geometry depends on the pinned ZIP; a renderer name alone cannot establish geometry compatibility.
 
 Each experiment saves weights, hashes, source-file fingerprints, data provenance, losses, validation errors and timing. Validation MAE selects candidates; it does not measure lap time. The search chooses lowest validation error among policies with measured p99 below 25 ms and no sampled actions at or above 50 ms. This gate does not establish official race eligibility.
+
+## Train the pretrained challenger
+
+Use `apex.resnet_train` for ResNet; `apex.train`, `apex.research`, the release launcher and the Modal launcher continue to train the tiny baseline. On the provided GPU, use its CUDA PyTorch installation with a matching torchvision version. The versions in `requirements-train.txt` record the local Python 3.12 environment. Race inference requires only NumPy.
+
+Download the ImageNet initialization while training-machine networking is available:
+
+```sh
+python -c 'from torchvision.models import ResNet18_Weights; ResNet18_Weights.IMAGENET1K_V1.get_state_dict(progress=True, check_hash=True)'
+```
+
+After verifying the garage dataset, optionally cache ResNet's exact 64×96 resize:
+
+```sh
+python -m race_tools.cache_dataset --dataset /path/to/gp-dataset \
+  --output /path/to/gp-resnet-cache --architecture resnet
+python -m apex.resnet_train --data /path/to/gp-resnet-cache \
+  --output artifacts/resnet-001 --validation-track Spa --device cuda \
+  --warmup-epochs 3 --finetune-epochs 12 --batch-size 64
+```
+
+Raw data also works. Keep this cache separate from the tiny model's 60×80 cache; the ResNet trainer rejects tiny caches. Use `--device mps` for the local Apple GPU. The first stage trains the new head; the second also updates layer2 at a lower learning rate, keeping earlier layers and batch-normalization statistics fixed. Defaults are initial experiment settings, to be adjusted after measuring real-data training time and validation.
+
+Each improved validation epoch writes `weights/apex-resnet.weights.npz`. The report records initialization SHA-256, dataset/source hashes, stage, best epoch and export size. `--single-frame` and `--random-init` provide controlled ablations. Whole-track validation and official-test exclusion match the tiny trainer. Radar and damage inputs can learn useful behavior only if the data contains those conditions and labels; input support does not establish traffic competence.
+
+Measure both consecutive history and the two-encoding path after skipped frames:
+
+```sh
+python -m apex.benchmark --weights artifacts/resnet-001/weights
+python -m apex.benchmark --weights artifacts/resnet-001/weights --history-mode gapped
+```
+
+The runtime reuses previous-frame features only when the supplied previous image matches its cached image. It exports folded normalization and weights to NumPy; it never downloads ImageNet weights during a race. Only the roughly 4 MB exported checkpoint belongs in the model repo, not the full ImageNet training checkpoint.
+
+Local verification: **52 tests passed**, including Torch/NumPy parity, cache misses, missing history, radar/damage routing, pit behavior and a runtime with Torch imports/network access blocked. A genuine ImageNet-initialized 12-epoch synthetic fit completed in 6.81 s on MPS and finished the toy lap in 170 steps. Its 300-action local p99 was **1.21 ms** with consecutive history and **1.85 ms** with gapped history, including preprocessing but excluding IPC and `Action` construction. The 4,022,960-byte export and detailed results are under local `artifacts/resnet-pretrained-smoke-001/`. These measurements establish pipeline function; they do not measure real-circuit pace or official H100 latency. Keep both candidates until paired real-circuit evaluation selects a reliable winner.
 
 ## Run on Modal
 
@@ -92,11 +128,13 @@ The user overview requests public GitHub source. Current upstream instructions a
 | --- | --- |
 | `driver.py`, `apex/policy.py` | Official ABI adapter and inference |
 | `apex/model.py`, `apex/features.py` | Architecture and transforms |
+| `apex/resnet_model.py`, `apex/resnet_train.py` | Pretrained challenger and two-stage training |
+| `apex/resnet_numpy.py`, `apex/runtime.py` | Offline ResNet inference and checkpoint selection |
 | `apex/strategy.py` | Pit planning |
 | `apex/data.py`, `apex/train.py` | Data integrity, splitting and training |
 | `apex/research.py`, `apex/propose.py`, `modal_app.py` | Ablations and follow-ups |
 | `apex/benchmark.py`, `apex/package.py` | Latency and pinned artifacts |
-| `tests/test_apex.py` | Parity, history, leakage, pit and research tests |
+| `tests/test_apex.py`, `tests/test_resnet.py` | Parity, history, training, offline runtime, pit and research tests |
 | [COMPETITION_PLAN.md](COMPETITION_PLAN.md) | Priorities and demo evidence |
 
 Starting revision: `b03340c80fa4426d79a4a534d29c8717a916f951` from [the contestant template](https://github.com/Zakee47/cognition-grand-prix-contestant-template).
