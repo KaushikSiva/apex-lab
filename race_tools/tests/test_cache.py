@@ -1,0 +1,60 @@
+import contextlib
+import io
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import numpy as np
+
+from apex.data import dataset_split, load_shard
+from race_tools.cache_dataset import prepare
+from race_tools.tests.test_dataset import fixture
+from race_tools.verify_dataset import digest
+
+
+class CacheTests(unittest.TestCase):
+    def test_cache_is_bit_exact_for_training_and_preserves_holdout(self):
+        with TemporaryDirectory() as temporary:
+            raw, cached = Path(temporary) / "raw", Path(temporary) / "cached"
+            manifest = fixture(raw)
+            # Nonconstant pixels, consecutive motion and context exercise the
+            # exact transform, feature masks and action normalization together.
+            shard_path = raw / "shards/Spielberg.npz"
+            with np.load(shard_path) as shard:
+                arrays = dict(shard)
+            arrays["frames"] = np.random.default_rng(41).integers(0, 256, (2, 240, 320, 3), dtype=np.uint8)
+            arrays["actions"] = np.array([[-0.1, 3.2], [0.2, 5.6]], dtype=np.float32)
+            arrays["contexts"] = np.asarray([json.dumps({"car_state": {"damage_fraction": 0.2},
+                "opponents": [{"valid": True, "longitudinal_m": 4, "lateral_m": -0.5}]})] * 2)
+            np.savez_compressed(shard_path, **arrays)
+            manifest["shards"][0]["sha256"] = digest(shard_path)
+            (raw / "manifest.json").write_text(json.dumps(manifest))
+            with contextlib.redirect_stdout(io.StringIO()):
+                report = prepare(raw, cached)
+            original, _ = dataset_split(raw, "Spa")
+            derived, provenance = dataset_split(cached, "Spa")
+            self.assertTrue(report["labels_and_splits_preserved"])
+            self.assertEqual(provenance["split"]["test"], ["Zandvoort.npz"])
+            for group in original:
+                before, after = load_shard(original[group][0]), load_shard(derived[group][0])
+                for expected, actual in zip(before, after):
+                    np.testing.assert_array_equal(actual, expected)
+            manifest = json.loads((cached / "manifest.json").read_text())
+            self.assertEqual(manifest["preprocessing"]["source_manifest_sha256"], digest(raw / "manifest.json"))
+            with np.load(derived["train"][0]) as shard:
+                self.assertEqual(shard["frames"].shape, (2, 60, 80, 3))
+
+    def test_cache_does_not_overwrite_existing_files(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture(root / "raw")
+            (root / "existing").mkdir()
+            with self.assertRaises(FileExistsError):
+                prepare(root / "raw", root / "existing")
+            with self.assertRaisesRegex(ValueError, "outside"):
+                prepare(root / "raw", root / "raw/cache")
+
+
+if __name__ == "__main__":
+    unittest.main()

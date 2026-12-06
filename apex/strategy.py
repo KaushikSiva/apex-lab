@@ -46,7 +46,8 @@ class PitStrategy:
             return False, None
         lap, laps = get(s, "lap", 0), get(s, "total_laps", 10)
         current = get(s, "tyre_compound", "medium")
-        used = tuple(get(s, "compounds_used", (current,)))
+        # The fitted compound is observed even when optional history is empty.
+        used = tuple(dict.fromkeys((*get(s, "compounds_used", ()), current)))
         two_done = get(s, "two_compound_satisfied", len(set(used)) >= 2)
         owed = ((self.mandatory and not get(s, "mandatory_stop_served", False))
                 or (self.require_two and not two_done))
