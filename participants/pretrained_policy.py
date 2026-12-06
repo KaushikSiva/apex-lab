@@ -156,20 +156,49 @@ def predict(frame, speed_mps, weights):
 
 
 def _limit_blas_threads():
+    # The worker imports NumPy before the policy, so setting environment
+    # variables here cannot resize an already initialized BLAS thread pool.
+    # NumPy 1.x and 2.x wheels use different library and symbol names.
     mode = getattr(os, "RTLD_NOLOAD", None)
     if mode is None:
-        return
-    # The worker imports NumPy before the policy; environment variables are too late.
-    bundled_libs = Path(np.__file__).resolve().parents[1] / "numpy.libs"
-    for library in bundled_libs.glob("libscipy_openblas64_*.so"):
+        return []
+    libraries = set()
+    site = Path(np.__file__).resolve().parents[1]
+    for directory in (site / "numpy.libs", site / "numpy" / ".libs", site / "scipy.libs"):
+        for pattern in ("*openblas*.so*", "*mkl_rt*.so*"):
+            libraries.update(directory.glob(pattern))
+    maps = Path("/proc/self/maps")
+    try:
+        loaded = maps.read_text().splitlines() if maps.is_file() else ()
+    except OSError:
+        loaded = ()
+    if loaded:
+        for line in loaded:
+            fields = line.split(maxsplit=5)
+            if len(fields) == 6 and fields[5].startswith("/"):
+                name = fields[5]
+                if any(token in name.lower() for token in ("openblas", "mkl_rt", "libgomp", "libiomp", "libomp.")):
+                    libraries.add(Path(name.removesuffix(" (deleted)")))
+    configured = []
+    for library in sorted(libraries):
         try:
-            set_threads = ctypes.CDLL(str(library), mode=mode).scipy_openblas_set_num_threads64_
-        except (OSError, AttributeError):
+            handle = ctypes.CDLL(str(library), mode=mode)
+        except OSError:
             continue
-        set_threads.argtypes = (ctypes.c_int,)
-        set_threads.restype = None
-        set_threads(1)
-        return
+        for name in ("scipy_openblas_set_num_threads64_", "scipy_openblas_set_num_threads",
+                     "openblas_set_num_threads64_", "openblas_set_num_threads_64_",
+                     "openblas_set_num_threads", "MKL_Set_Num_Threads", "mkl_set_num_threads",
+                     "omp_set_num_threads"):
+            try:
+                set_threads = getattr(handle, name)
+            except AttributeError:
+                continue
+            set_threads.argtypes = (ctypes.c_int,)
+            set_threads.restype = None
+            set_threads(1)
+            configured.append({"library": library.name, "setter": name, "threads": 1})
+            break
+    return configured
 
 
 class Driver:

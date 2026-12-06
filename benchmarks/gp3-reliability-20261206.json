@@ -1,0 +1,107 @@
+{
+  "scope": "reliability_repair_pending_official_retest",
+  "reason": "Official Spa practice driver_timeout; original receipt validated before timing failed.",
+  "official_practice": {
+    "sim_time_s": 0.6,
+    "max_policy_latency_ms": 530.956115,
+    "track_limit_strikes": 0,
+    "collisions": 0
+  },
+  "race_dsq_reason": "unknown",
+  "linux_cpu": {
+    "numpy": "1.26.4",
+    "old_limiter_threads_after_request": 8,
+    "threads": [
+      1
+    ],
+    "configured": [
+      {
+        "library": "libopenblas64_p-r0-0cf96a72.3.23.dev.so",
+        "setter": "openblas_set_num_threads64_",
+        "threads": 1
+      }
+    ],
+    "cases": {
+      "road": {
+        "p50_ms": 3.087885,
+        "p95_ms": 3.3065670000000003,
+        "max_ms": 17.74683,
+        "over_50ms": 0
+      },
+      "missing_road": {
+        "p50_ms": 5.0062445,
+        "p95_ms": 5.149365,
+        "max_ms": 5.30796,
+        "over_50ms": 0
+      },
+      "traffic": {
+        "p50_ms": 4.6124095,
+        "p95_ms": 4.695748,
+        "max_ms": 4.73561,
+        "over_50ms": 0
+      }
+    },
+    "official_runner_validated": false,
+    "scope": "separate_one_cpu_linux_container_no_worker_IPC"
+  },
+  "public_spa_cases": [
+    {
+      "track": "Spa",
+      "seed": 39003,
+      "result": {
+        "track": "Spa",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 97.56,
+        "sim_time_s": 97.56,
+        "track_limit_excursions": 0,
+        "progress_m": 559.7,
+        "track_length_m": 560.004
+      },
+      "latency": {
+        "completed_actions": 1952,
+        "errors": 0,
+        "p50_ms": 1.0953335000000002,
+        "p99_ms": 1.2625569200000002,
+        "max_ms": 16.414542,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    }
+  ],
+  "earlier_spa_laps_s": [
+    97.62,
+    97.56
+  ],
+  "controller": {
+    "max_speed": 6.8,
+    "lateral_accel": 6.5,
+    "braking": 6.5,
+    "reaction_s": 0.15,
+    "brake_margin": 0.3,
+    "lookahead_base": 0.9,
+    "lookahead_gain": 0.16,
+    "lookahead_max": 2.2
+  },
+  "single_frame": true,
+  "ensemble": false,
+  "weights_sha256": "90b06f8efd146375581669405dd8c4e79120106e9c3c2d09106cbb0ead3a5959",
+  "official_retest_passed": false,
+  "tests_passed": 90,
+  "runtime_sha256": {
+    "driver.py": "107ece421ef88ee184c5176ccc54f54f81112db5bac6835e94a5e589385f9f85",
+    "apex/policy.py": "d84c83c65229683311825c42dfb3f492fc187befa4fbc107708745f24ae7dfba",
+    "apex/resnet_numpy.py": "37b978e29a58946a2b7f6986d1e43f2a3019331b70788ad7acd52013822e912b",
+    "apex/geometry_config.py": "08aea3086812f0efce349a8224427732c29a5c20d0fa09876e27b1d2464bd0ab",
+    "apex/features.py": "543d9e2e81f3c2ef1e7ba1109277afee0c8c1b495941414b876567666d93c624",
+    "apex/runtime.py": "b61713901190f3653eeaf97a5ff661c853a852e205622f083b90272a7194df88",
+    "apex/strategy.py": "1bfa4db587df780db1d67155122f046395fcf366e3ac74734c94256524cd786c",
+    "participants/cv_planner.py": "8f02048e6bea2711d2f311b880a9d03cb7541fe9a76ebdef7832a971256596e1",
+    "participants/pretrained_policy.py": "528faa8a606e4e27f7cb9e3b8c80a86ed0b37949f319de4fd55b1d1a59a02668",
+    "participants/tyre_strategy.py": "a64e1a7be332328572cfd052ef95f3b8192f19f3abfd96eec5d1edda2e0de308"
+  }
+}
