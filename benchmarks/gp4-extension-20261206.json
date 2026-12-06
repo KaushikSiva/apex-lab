@@ -1,0 +1,94 @@
+{
+  "scope": "GP4 extension candidate; official timeout remediation not yet validated",
+  "base_source_commit": "8c320c531513577d435ed4c428f93f1a429e8187",
+  "runtime_sha256": {
+    "driver.py": "107ece421ef88ee184c5176ccc54f54f81112db5bac6835e94a5e589385f9f85",
+    "apex/policy.py": "291c0422c9cf84e7ad2cffdb09907f14ad7a0c7e08fd2d2728a0f6a9d684f80b",
+    "apex/resnet_numpy.py": "37b978e29a58946a2b7f6986d1e43f2a3019331b70788ad7acd52013822e912b",
+    "apex/geometry_config.py": "08aea3086812f0efce349a8224427732c29a5c20d0fa09876e27b1d2464bd0ab",
+    "apex/features.py": "543d9e2e81f3c2ef1e7ba1109277afee0c8c1b495941414b876567666d93c624",
+    "apex/runtime.py": "b61713901190f3653eeaf97a5ff661c853a852e205622f083b90272a7194df88",
+    "apex/strategy.py": "92df424f5ccba088edc43e0fa2109a6b703305a7dca6081cf1414fa948042559",
+    "participants/cv_planner.py": "3ebbeddaa193ac7756b8e807a0d33ce3a257cdb8134bf59e0f8ec70888fb6949",
+    "participants/pretrained_policy.py": "528faa8a606e4e27f7cb9e3b8c80a86ed0b37949f319de4fd55b1d1a59a02668",
+    "participants/tyre_strategy.py": "a64e1a7be332328572cfd052ef95f3b8192f19f3abfd96eec5d1edda2e0de308",
+    "apex/traffic.py": "f2b9b8503df33568e6d61962b87bf2cf26240600e2c1e7ec73debe45eb2772d7"
+  },
+  "weights_file_sha256": "e577138afe376576dab40a4381e086c2872c6c507fa2b9cac27f9036f07cf72a",
+  "weights_commit_unchanged": "69cc6e77a5c852b38a2b8b8cad24db6b769c5993",
+  "tests_passed": 104,
+  "planner_parity_and_timing": {
+    "real_godot_frames": 400,
+    "identical_controls_atol": 1e-12,
+    "timing": {
+      "old": {
+        "p50_ms": 0.8335414999999999,
+        "p95_ms": 1.2571454999999998,
+        "max_ms": 2.216167
+      },
+      "optimized": {
+        "p50_ms": 0.4569375,
+        "p95_ms": 0.49405034999999986,
+        "max_ms": 0.626875
+      }
+    }
+  },
+  "local_zandvoort_lap": {
+    "lap_time_s": 67.97,
+    "laps": 1,
+    "progress_m": 345.056,
+    "reason": "completed",
+    "sim_time_s": 67.97,
+    "track": "Zandvoort",
+    "track_length_m": 345.319,
+    "track_limit_excursions": 0,
+    "valid": true
+  },
+  "custom_linux_roundtrip_numpy_2_3_5": {
+    "scope": "custom_one_CPU_Linux_JSON_base64_subprocess_roundtrip_not_official_worker",
+    "cases": {
+      "road": {
+        "p50_ms": 4.0657655,
+        "p95_ms": 4.61019265,
+        "max_ms": 5.909992,
+        "over_50ms": 0,
+        "calls": 100
+      },
+      "missing_road": {
+        "p50_ms": 11.3681945,
+        "p95_ms": 12.80428465,
+        "max_ms": 13.357381,
+        "over_50ms": 0,
+        "calls": 100
+      },
+      "traffic": {
+        "p50_ms": 11.0424895,
+        "p95_ms": 12.16435765,
+        "max_ms": 12.233589,
+        "over_50ms": 0,
+        "calls": 100
+      }
+    },
+    "official_practice_passed": false
+  },
+  "runtime_planning_caps": {
+    "max_speed_mps": 8,
+    "lateral_accel": 5.5,
+    "braking": 5.5,
+    "reaction_s": 0.25,
+    "brake_margin": 0.5
+  },
+  "official_latest_report": {
+    "both_laps_invalid": true,
+    "lap_times_s": [
+      59.79,
+      67.39
+    ],
+    "track_limit_strikes": 2,
+    "offtrack_s": 8.68,
+    "p95_policy_ms": 130.26,
+    "code_revision": "8c320c531513577d435ed4c428f93f1a429e8187"
+  },
+  "official_timeout_resolved": false,
+  "official_practice_passed": false
+}

@@ -17,6 +17,13 @@ class Drive:
         if weights_dir is None:
             raise FileNotFoundError("Stage one Apex checkpoint in the supplied weights directory")
         self.model, self.image_pair, self.checkpoint = load_runtime(Path(weights_dir))
+        # Keep straight-line pace while adding margin after GP4's invalid laps.
+        parameters = dict(getattr(self.model, "geometry_parameters", {}))
+        parameters["lateral_accel"] = min(parameters.get("lateral_accel", 4.2), 5.5)
+        parameters["braking"] = min(parameters.get("braking", 3.4), 5.5)
+        parameters["reaction_s"] = max(parameters.get("reaction_s", .25), .25)
+        parameters["brake_margin"] = max(parameters.get("brake_margin", .6), .5)
+        self.model.geometry_parameters = parameters
         self.strategy = PitStrategy()
         # Warm the inference path before control begins.
         frame = np.zeros((240, 320, 3), dtype=np.uint8)

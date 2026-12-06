@@ -2,7 +2,7 @@
 
 A camera-driven racer and an experiment loop for Cognition Grand Prix and the Modal autoresearch track.
 
-**Current status:** The submitted GP4 revision `dd4a893` failed official practice with `driver_timeout`; **the cause is unresolved and no timeout fix is claimed**. A code-only update adds radar braking and side-by-side steering restraint to both policy paths, using the same GP4 weights. It retains pit-service memory, fork handling, strike-based slowdown and an 8 m/s clear-straight cap. All 104 tests pass, including eight traffic regressions. Two fresh local Zandvoort laps finished cleanly in 57.51 and 57.38 s. Separate Linux inference and custom JSON/subprocess timing checks passed, but these do not reproduce the official runner. GP2 was disqualified for three at-fault contacts; GP3 for five combined track/wall strikes. Neither race report logged held late replies. See [traffic and timing evidence](benchmarks/gp4-traffic-20261206.json) and [the prior GP4 checks](benchmarks/gp4-zandvoort-20261206.json).
+**Current status:** GP4 extension candidate reduces camera-planner CPU work and adds corner/braking margin while retaining an 8 m/s straight cap. A 400-frame real Zandvoort Godot parity test matched the prior planner controls exactly before applying the new speed settings; local planner p95 fell from 1.26 ms to 0.49 ms. All 104 tests pass. The slower settings completed a clean local Zandvoort lap in 67.97 s. A separate Linux JSON/subprocess timing check passed. The preceding official revision completed two invalid laps with 130.26 ms p95 latency; **the official timeout remains unresolved pending portal retest**. See [extension evidence](benchmarks/gp4-extension-20261206.json).
 
 ## What is built
 

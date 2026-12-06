@@ -42,54 +42,52 @@ def _centerline(frame: np.ndarray, calibration=()) -> tuple[np.ndarray, np.ndarr
     road = visible & (np.abs(red - green) <= 23) & (np.abs(blue - green) <= 26)
     road &= (green >= 14) & (green <= 245)
 
+    # Find all segment boundaries at once. Per-row NumPy calls dominated
+    # the planner's CPU time despite these arrays containing only 561 values.
+    row_ids, edge_ids = np.nonzero(np.diff(road, axis=1, prepend=False, append=False))
+    edges_by_row = [[] for _ in _DISTANCES]
+    for row, edge in zip(row_ids.tolist(), edge_ids.tolist()):
+        edges_by_row[row].append(edge)
+    firsts = _LATERAL[np.argmax(visible, axis=1)].tolist()
+    lasts = _LATERAL[len(_LATERAL) - 1 - np.argmax(visible[:, ::-1], axis=1)].tolist()
+    lateral = _LATERAL.tolist()
     centers = []
     previous = 0.0
     previous_width = 2 * _HALF_WIDTH
-    for strip, in_view in zip(road, visible):
-        edges = np.flatnonzero(np.diff(strip, prepend=False, append=False))
-        gaps = edges[2::2] - edges[1:-1:2]
-        join = np.flatnonzero(gaps <= 5)
-        edges = np.delete(edges, np.ravel(np.column_stack((2 * join + 1, 2 * join + 2))))
-        lows = _LATERAL[edges[::2]]
-        highs = _LATERAL[edges[1::2] - 1]
-        broad = highs - lows >= 0.35
-        lows, highs = lows[broad], highs[broad]
-        if not len(lows):
+    for edges, first, last in zip(edges_by_row, firsts, lasts):
+        intervals = []
+        for start, end in zip(edges[::2], edges[1::2]):
+            if intervals and start - intervals[-1][1] <= 5:
+                intervals[-1][1] = end
+            else:
+                intervals.append([start, end])
+        candidates = []
+        for start, end in intervals:
+            low, high = lateral[start], lateral[end - 1]
+            width = high - low
+            if width < 0.35:
+                continue
+            gap = max(low - previous, previous - high)
+            if gap <= 0.4:
+                candidates.append((gap + 0.15 * abs((low + high) / 2 - previous), low, high, width))
+        if not candidates:
             break
-        gap = np.maximum(lows - previous, previous - highs)
-        widths = highs - lows
-        reachable = gap <= 0.4
-        # At a fork, prefer a continuous full-width road to a narrow side lane.
-        # Never jump across a gap to a disconnected wide road.
-        full_width = reachable & (widths >= 0.7 * previous_width)
-        eligible = full_width if np.any(full_width) else reachable
-        if not np.any(eligible):
-            break
-        score = gap + 0.15 * np.abs((lows + highs) / 2 - previous)
-        index = np.argmin(np.where(eligible, score, np.inf))
-        if gap[index] > 0.4:
-            break
-        low, high = lows[index], highs[index]
-        first, last = _LATERAL[in_view][[0, -1]]
+        full_width = [c for c in candidates if c[3] >= 0.7 * previous_width]
+        _, low, high, width = min(full_width or candidates, key=lambda c: c[0])
         if low == first and high == last:
             minimum_center = high - _HALF_WIDTH
             maximum_center = low + _HALF_WIDTH
-            center = (np.clip(previous, minimum_center, maximum_center)
+            center = (min(max(previous, minimum_center), maximum_center)
                       if minimum_center <= maximum_center else previous)
         elif low == first:
             center = high - _HALF_WIDTH
         elif high == last:
             center = low + _HALF_WIDTH
+        elif width > 1.35 * previous_width:
+            center = min(max(previous, low + previous_width / 2), high - previous_width / 2)
         else:
-            width = high - low
-            if width > 1.35 * previous_width:
-                # A joining pit lane/apron must not pull the target to the
-                # middle of the combined paved area. Keep the prior corridor.
-                center = float(np.clip(previous, low + previous_width / 2,
-                                       high - previous_width / 2))
-            else:
-                center = (low + high) / 2
-                previous_width = 0.8 * previous_width + 0.2 * width
+            center = (low + high) / 2
+            previous_width = 0.8 * previous_width + 0.2 * width
         if centers and abs(center - previous) > 0.65:
             break
         centers.append(center)
