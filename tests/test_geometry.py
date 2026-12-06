@@ -52,7 +52,8 @@ class GeometryTests(unittest.TestCase):
     def test_learned_corner_speed_is_limited_with_traffic_or_missing_road(self):
         driver = Drive()
         driver.model = SimpleNamespace(geometry_steer_fraction=1, geometry_speed_fraction=1,
-            speed_cap=8, temporal=False, predict=lambda *_: np.array([.5, 1.]))
+            speed_cap=8, temporal=False, geometry_parameters=dict(lateral_accel=10.),
+            predict=lambda *_: np.array([.5, 1.]))
         driver.geometry_plan = lambda *_: (0., 8., False)
         driver.image_pair = lambda *_: None
         for opponents in ([], [dict(valid=True, longitudinal_m=20., lateral_m=0.)]):
@@ -65,6 +66,22 @@ class GeometryTests(unittest.TestCase):
                 # Sending 8 m/s would require about 39 m/s² lateral acceleration.
                 self.assertLessEqual(speed * speed / 1.62794, 5.5001 * grip)
                 self.assertGreater(speed, 2.)
+
+    def test_checkpoint_pace_survives_loading_without_relaxing_learned_limit(self):
+        parameters = validate(dict(max_speed=8., lateral_accel=10., braking=9.5,
+                                   reaction_s=.05, brake_margin=0., lookahead_max=2.6))
+        model = SimpleNamespace(geometry_parameters=parameters, temporal=False,
+                                geometry_steer_fraction=1, geometry_speed_fraction=1,
+                                predict=lambda *_: np.array([0., 1.]))
+        driver = Drive()
+        with patch('apex.policy.load_runtime', return_value=(model, lambda *_: None, 'test.npz')), \
+             patch.object(driver, 'geometry_plan', return_value=(0., 8., True)):
+            driver.load('staged')
+        self.assertEqual(driver.model.geometry_parameters, parameters)
+        for grip in (1., .6):
+            obs = SimpleNamespace(situation=dict(grip_fraction=grip))
+            speed = driver.corner_speed_limit(obs, .2)
+            self.assertLessEqual(speed * speed / 1.62794, 5.5001 * grip)
 
     def test_learned_straight_speed_is_retained(self):
         driver = Drive()

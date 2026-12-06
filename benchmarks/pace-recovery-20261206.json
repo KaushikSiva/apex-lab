@@ -1,0 +1,3065 @@
+{
+  "schema": 1,
+  "scope": "public_CPU_camera_and_custom_stress_harnesses",
+  "baseline_source_commit": "1b81051c3cf0963f3ed7dbf0f1cb2aba68cbe76b",
+  "baseline_weights_commit": "69cc6e77a5c852b38a2b8b8cad24db6b769c5993",
+  "baseline_weights_sha256": "e577138afe376576dab40a4381e086c2872c6c507fa2b9cac27f9036f07cf72a",
+  "selected_profile": "gp2_restore",
+  "selected_checkpoint": {
+    "parameters": {
+      "lateral_accel": 10.0,
+      "braking": 9.5,
+      "reaction_s": 0.05,
+      "brake_margin": 0.0,
+      "lookahead_max": 2.6,
+      "lookahead_gain": 0.22
+    },
+    "weights": "/Users/kaushiksivakumar/workspace/apex-lab/artifacts/pace-recovery-candidates-001/gp2_restore",
+    "weights_sha256": "d3a5a1f51e712ea2fcfb8fb84c0ae6f9c3056d8ee5b10761b917f5b385f3c36a",
+    "neural_weights_unchanged": true
+  },
+  "changed_npz_arrays": [
+    "geometry_lateral_accel",
+    "geometry_braking",
+    "geometry_reaction_s",
+    "geometry_brake_margin",
+    "geometry_lookahead_max",
+    "geometry_lookahead_gain"
+  ],
+  "neural_weights_unchanged": true,
+  "changes": [
+    "Honor bounded geometry metadata instead of applying universal load-time slowdowns.",
+    "Restore GP2 clear-road planning parameters; keep the 8 m/s speed cap.",
+    "Keep the separate 5.5 m/s^2 learned-fallback corner budget, grip and strike scaling.",
+    "Preserve GP6 traffic steering, three-clear-tick routing latch and pit memory/forecasting."
+  ],
+  "original_GP2_reproduction": {
+    "lap_time_s": 64.71,
+    "laps": 1,
+    "progress_m": 470.686,
+    "reason": "completed",
+    "sim_time_s": 64.71,
+    "track": "Silverstone",
+    "track_length_m": 470.944,
+    "track_limit_excursions": 0,
+    "valid": true
+  },
+  "profile_selection": {
+    "seed": 67001,
+    "profiles": {
+      "steady": {
+        "parameters": {
+          "lateral_accel": 8.0,
+          "braking": 8.0,
+          "reaction_s": 0.15,
+          "brake_margin": 0.3,
+          "lookahead_max": 2.4,
+          "lookahead_gain": 0.2
+        },
+        "weights": "/Users/kaushiksivakumar/workspace/apex-lab/artifacts/pace-recovery-candidates-001/steady",
+        "weights_sha256": "fd290760886da8fb05810787ec56e7942f6849f9efc55c158e7f9bb35b96fc48",
+        "neural_weights_unchanged": true
+      },
+      "balanced": {
+        "parameters": {
+          "lateral_accel": 9.0,
+          "braking": 9.0,
+          "reaction_s": 0.12,
+          "brake_margin": 0.25,
+          "lookahead_max": 2.6,
+          "lookahead_gain": 0.22
+        },
+        "weights": "/Users/kaushiksivakumar/workspace/apex-lab/artifacts/pace-recovery-candidates-001/balanced",
+        "weights_sha256": "a32872336f1cce2c79dcdaf6aa111267c6235551f7114e980aa11b7573819677",
+        "neural_weights_unchanged": true
+      },
+      "fast_margin": {
+        "parameters": {
+          "lateral_accel": 10.0,
+          "braking": 9.5,
+          "reaction_s": 0.1,
+          "brake_margin": 0.15,
+          "lookahead_max": 2.6,
+          "lookahead_gain": 0.22
+        },
+        "weights": "/Users/kaushiksivakumar/workspace/apex-lab/artifacts/pace-recovery-candidates-001/fast_margin",
+        "weights_sha256": "ac2fc3ba74f1a0cd031d3bf59555e1f2563b8869742b4dfcdbdc464ab7f90808",
+        "neural_weights_unchanged": true
+      },
+      "gp2_restore": {
+        "parameters": {
+          "lateral_accel": 10.0,
+          "braking": 9.5,
+          "reaction_s": 0.05,
+          "brake_margin": 0.0,
+          "lookahead_max": 2.6,
+          "lookahead_gain": 0.22
+        },
+        "weights": "/Users/kaushiksivakumar/workspace/apex-lab/artifacts/pace-recovery-candidates-001/gp2_restore",
+        "weights_sha256": "d3a5a1f51e712ea2fcfb8fb84c0ae6f9c3056d8ee5b10761b917f5b385f3c36a",
+        "neural_weights_unchanged": true
+      }
+    },
+    "runs": [
+      {
+        "candidate": "steady",
+        "track": "Spielberg",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Spielberg",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 52.76,
+          "sim_time_s": 52.76,
+          "track_limit_excursions": 0,
+          "progress_m": 343.06,
+          "track_length_m": 343.323
+        },
+        "map_sha256": "78922e900e9227443777ee9fb3595922b60e1d269aaeaec1584ace3a33e1fe0e",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1056,
+          "errors": 0,
+          "p50_ms": 0.512167,
+          "p99_ms": 1.0786713500000022,
+          "max_ms": 19.92075,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "balanced",
+        "track": "Spielberg",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Spielberg",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 49.69,
+          "sim_time_s": 49.69,
+          "track_limit_excursions": 0,
+          "progress_m": 343.04,
+          "track_length_m": 343.323
+        },
+        "map_sha256": "78922e900e9227443777ee9fb3595922b60e1d269aaeaec1584ace3a33e1fe0e",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 994,
+          "errors": 0,
+          "p50_ms": 0.52825,
+          "p99_ms": 1.0032987500000006,
+          "max_ms": 1.924458,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "fast_margin",
+        "track": "Spielberg",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Spielberg",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 47.77,
+          "sim_time_s": 47.77,
+          "track_limit_excursions": 0,
+          "progress_m": 343.047,
+          "track_length_m": 343.323
+        },
+        "map_sha256": "78922e900e9227443777ee9fb3595922b60e1d269aaeaec1584ace3a33e1fe0e",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 956,
+          "errors": 0,
+          "p50_ms": 0.5138959999999999,
+          "p99_ms": 0.6039286500000002,
+          "max_ms": 0.668875,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Spielberg",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Spielberg",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 46.43,
+          "sim_time_s": 46.43,
+          "track_limit_excursions": 0,
+          "progress_m": 343.038,
+          "track_length_m": 343.323
+        },
+        "map_sha256": "78922e900e9227443777ee9fb3595922b60e1d269aaeaec1584ace3a33e1fe0e",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 929,
+          "errors": 0,
+          "p50_ms": 0.512208,
+          "p99_ms": 0.5852037200000002,
+          "max_ms": 0.710875,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "balanced",
+        "track": "Silverstone",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 69.0,
+          "sim_time_s": 69.0,
+          "track_limit_excursions": 0,
+          "progress_m": 470.639,
+          "track_length_m": 470.944
+        },
+        "map_sha256": "887ed85197892b9dddb075c9b6ca7a0ed15950cadce1475edd91c9137ce4bf0e",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1380,
+          "errors": 0,
+          "p50_ms": 0.507312,
+          "p99_ms": 0.65073625,
+          "max_ms": 2.393833,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "fast_margin",
+        "track": "Silverstone",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 66.61,
+          "sim_time_s": 66.61,
+          "track_limit_excursions": 0,
+          "progress_m": 470.685,
+          "track_length_m": 470.944
+        },
+        "map_sha256": "887ed85197892b9dddb075c9b6ca7a0ed15950cadce1475edd91c9137ce4bf0e",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1333,
+          "errors": 0,
+          "p50_ms": 0.509916,
+          "p99_ms": 0.6762915600000001,
+          "max_ms": 2.284167,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Silverstone",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 64.61,
+          "sim_time_s": 64.61,
+          "track_limit_excursions": 0,
+          "progress_m": 470.691,
+          "track_length_m": 470.944
+        },
+        "map_sha256": "887ed85197892b9dddb075c9b6ca7a0ed15950cadce1475edd91c9137ce4bf0e",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1293,
+          "errors": 0,
+          "p50_ms": 0.502375,
+          "p99_ms": 0.6240517199999998,
+          "max_ms": 4.3065,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "steady",
+        "track": "Silverstone",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 72.69,
+          "sim_time_s": 72.69,
+          "track_limit_excursions": 0,
+          "progress_m": 470.681,
+          "track_length_m": 470.944
+        },
+        "map_sha256": "887ed85197892b9dddb075c9b6ca7a0ed15950cadce1475edd91c9137ce4bf0e",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1454,
+          "errors": 0,
+          "p50_ms": 0.507771,
+          "p99_ms": 0.6026932500000002,
+          "max_ms": 1.242,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "fast_margin",
+        "track": "Spa",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 79.41,
+          "sim_time_s": 79.41,
+          "track_limit_excursions": 0,
+          "progress_m": 559.764,
+          "track_length_m": 560.004
+        },
+        "map_sha256": "838c620fa2f2eed182178d1fa7df452a2481685c63d61fb96d8d006df9117194",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1589,
+          "errors": 0,
+          "p50_ms": 0.5055,
+          "p99_ms": 0.7532089999999956,
+          "max_ms": 2.1685,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Spa",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 76.32,
+          "sim_time_s": 76.32,
+          "track_limit_excursions": 0,
+          "progress_m": 559.702,
+          "track_length_m": 560.004
+        },
+        "map_sha256": "838c620fa2f2eed182178d1fa7df452a2481685c63d61fb96d8d006df9117194",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1527,
+          "errors": 0,
+          "p50_ms": 0.50075,
+          "p99_ms": 0.6163035800000001,
+          "max_ms": 1.024708,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "steady",
+        "track": "Spa",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 86.45,
+          "sim_time_s": 86.45,
+          "track_limit_excursions": 0,
+          "progress_m": 559.707,
+          "track_length_m": 560.004
+        },
+        "map_sha256": "838c620fa2f2eed182178d1fa7df452a2481685c63d61fb96d8d006df9117194",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1729,
+          "errors": 0,
+          "p50_ms": 0.505208,
+          "p99_ms": 0.5916582400000001,
+          "max_ms": 0.946125,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "balanced",
+        "track": "Spa",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 82.12,
+          "sim_time_s": 82.12,
+          "track_limit_excursions": 0,
+          "progress_m": 559.766,
+          "track_length_m": 560.004
+        },
+        "map_sha256": "838c620fa2f2eed182178d1fa7df452a2481685c63d61fb96d8d006df9117194",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1643,
+          "errors": 0,
+          "p50_ms": 0.498708,
+          "p99_ms": 0.6522323599999991,
+          "max_ms": 1.478167,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Zandvoort",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 48.67,
+          "sim_time_s": 48.67,
+          "track_limit_excursions": 0,
+          "progress_m": 345.008,
+          "track_length_m": 345.319
+        },
+        "map_sha256": "b5e4c6c44d881237351dd0152495fe261925427e95438775b3faf98ab107c679",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 974,
+          "errors": 0,
+          "p50_ms": 0.5030625,
+          "p99_ms": 0.56356684,
+          "max_ms": 0.597417,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "steady",
+        "track": "Zandvoort",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 54.63,
+          "sim_time_s": 54.63,
+          "track_limit_excursions": 0,
+          "progress_m": 345.074,
+          "track_length_m": 345.319
+        },
+        "map_sha256": "b5e4c6c44d881237351dd0152495fe261925427e95438775b3faf98ab107c679",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1093,
+          "errors": 0,
+          "p50_ms": 0.503875,
+          "p99_ms": 0.55878328,
+          "max_ms": 0.670959,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "balanced",
+        "track": "Zandvoort",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 51.65,
+          "sim_time_s": 51.65,
+          "track_limit_excursions": 0,
+          "progress_m": 345.038,
+          "track_length_m": 345.319
+        },
+        "map_sha256": "b5e4c6c44d881237351dd0152495fe261925427e95438775b3faf98ab107c679",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1033,
+          "errors": 0,
+          "p50_ms": 0.498709,
+          "p99_ms": 0.56098856,
+          "max_ms": 0.67675,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "fast_margin",
+        "track": "Zandvoort",
+        "seed": 67001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 50.0,
+          "sim_time_s": 50.0,
+          "track_limit_excursions": 0,
+          "progress_m": 345.07,
+          "track_length_m": 345.319
+        },
+        "map_sha256": "b5e4c6c44d881237351dd0152495fe261925427e95438775b3faf98ab107c679",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1000,
+          "errors": 0,
+          "p50_ms": 0.498979,
+          "p99_ms": 0.5621769999999999,
+          "max_ms": 0.600958,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      }
+    ],
+    "rule": "Fastest clean profile on each of four public circuits, then stress validation."
+  },
+  "paired_fresh_seed_comparison": {
+    "baseline_reused_from": "artifacts/deck-all-track-comparison.json",
+    "note": "Same pinned simulator, maps and camera seeds; baseline measured earlier, not interleaved. Camera seeds do not create new circuits or race traffic.",
+    "rows": [
+      {
+        "track": "Spielberg",
+        "seed": 66011,
+        "before_lap_s": 65.26,
+        "after_lap_s": 46.43,
+        "before_excursions": 0,
+        "after_excursions": 0
+      },
+      {
+        "track": "Spielberg",
+        "seed": 66012,
+        "before_lap_s": 65.32,
+        "after_lap_s": 46.43,
+        "before_excursions": 0,
+        "after_excursions": 0
+      },
+      {
+        "track": "Spielberg",
+        "seed": 66013,
+        "before_lap_s": 65.48,
+        "after_lap_s": 46.43,
+        "before_excursions": 0,
+        "after_excursions": 0
+      },
+      {
+        "track": "Silverstone",
+        "seed": 66011,
+        "before_lap_s": 89.98,
+        "after_lap_s": 64.61,
+        "before_excursions": 0,
+        "after_excursions": 0
+      },
+      {
+        "track": "Silverstone",
+        "seed": 66012,
+        "before_lap_s": 90.37,
+        "after_lap_s": 64.61,
+        "before_excursions": 0,
+        "after_excursions": 0
+      },
+      {
+        "track": "Silverstone",
+        "seed": 66013,
+        "before_lap_s": 89.97,
+        "after_lap_s": 64.61,
+        "before_excursions": 0,
+        "after_excursions": 0
+      },
+      {
+        "track": "Spa",
+        "seed": 66011,
+        "before_lap_s": 109.39,
+        "after_lap_s": 76.32,
+        "before_excursions": 0,
+        "after_excursions": 0
+      },
+      {
+        "track": "Spa",
+        "seed": 66012,
+        "before_lap_s": 109.43,
+        "after_lap_s": 76.32,
+        "before_excursions": 0,
+        "after_excursions": 0
+      },
+      {
+        "track": "Spa",
+        "seed": 66013,
+        "before_lap_s": 109.33,
+        "after_lap_s": 76.32,
+        "before_excursions": 0,
+        "after_excursions": 0
+      },
+      {
+        "track": "Zandvoort",
+        "seed": 66011,
+        "before_lap_s": 67.53,
+        "after_lap_s": 48.67,
+        "before_excursions": 0,
+        "after_excursions": 0
+      },
+      {
+        "track": "Zandvoort",
+        "seed": 66012,
+        "before_lap_s": 67.37,
+        "after_lap_s": 48.67,
+        "before_excursions": 0,
+        "after_excursions": 0
+      },
+      {
+        "track": "Zandvoort",
+        "seed": 66013,
+        "before_lap_s": 67.61,
+        "after_lap_s": 48.67,
+        "before_excursions": 0,
+        "after_excursions": 0
+      }
+    ],
+    "track_means": [
+      {
+        "track": "Spielberg",
+        "paired_seeds": 3,
+        "before_mean_s": 65.35333333333334,
+        "after_mean_s": 46.43,
+        "lap_time_reduction_pct": 28.95542180965012
+      },
+      {
+        "track": "Silverstone",
+        "paired_seeds": 3,
+        "before_mean_s": 90.10666666666667,
+        "after_mean_s": 64.61,
+        "lap_time_reduction_pct": 28.296093518792542
+      },
+      {
+        "track": "Spa",
+        "paired_seeds": 3,
+        "before_mean_s": 109.38333333333334,
+        "after_mean_s": 76.32,
+        "lap_time_reduction_pct": 30.227030321499328
+      },
+      {
+        "track": "Zandvoort",
+        "paired_seeds": 3,
+        "before_mean_s": 67.50333333333333,
+        "after_mean_s": 48.67,
+        "lap_time_reduction_pct": 27.8998567971952
+      }
+    ],
+    "equal_track_mean_lap_time_reduction_pct": 28.844600611784298,
+    "candidate_runs": [
+      {
+        "candidate": "gp2_restore",
+        "track": "Spielberg",
+        "seed": 66011,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Spielberg",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 46.43,
+          "sim_time_s": 46.43,
+          "track_limit_excursions": 0,
+          "progress_m": 343.038,
+          "track_length_m": 343.323
+        },
+        "map_sha256": "78922e900e9227443777ee9fb3595922b60e1d269aaeaec1584ace3a33e1fe0e",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 929,
+          "errors": 0,
+          "p50_ms": 0.502458,
+          "p99_ms": 0.56728524,
+          "max_ms": 0.664458,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Spielberg",
+        "seed": 66012,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Spielberg",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 46.43,
+          "sim_time_s": 46.43,
+          "track_limit_excursions": 0,
+          "progress_m": 343.038,
+          "track_length_m": 343.323
+        },
+        "map_sha256": "78922e900e9227443777ee9fb3595922b60e1d269aaeaec1584ace3a33e1fe0e",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 929,
+          "errors": 0,
+          "p50_ms": 0.503917,
+          "p99_ms": 0.6128367600000002,
+          "max_ms": 1.25575,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Spielberg",
+        "seed": 66013,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Spielberg",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 46.43,
+          "sim_time_s": 46.43,
+          "track_limit_excursions": 0,
+          "progress_m": 343.038,
+          "track_length_m": 343.323
+        },
+        "map_sha256": "78922e900e9227443777ee9fb3595922b60e1d269aaeaec1584ace3a33e1fe0e",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 929,
+          "errors": 0,
+          "p50_ms": 0.507167,
+          "p99_ms": 0.5709647600000001,
+          "max_ms": 0.678875,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Silverstone",
+        "seed": 66011,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 64.61,
+          "sim_time_s": 64.61,
+          "track_limit_excursions": 0,
+          "progress_m": 470.691,
+          "track_length_m": 470.944
+        },
+        "map_sha256": "887ed85197892b9dddb075c9b6ca7a0ed15950cadce1475edd91c9137ce4bf0e",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1293,
+          "errors": 0,
+          "p50_ms": 0.502875,
+          "p99_ms": 0.5614429999999999,
+          "max_ms": 0.659042,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Silverstone",
+        "seed": 66012,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 64.61,
+          "sim_time_s": 64.61,
+          "track_limit_excursions": 0,
+          "progress_m": 470.691,
+          "track_length_m": 470.944
+        },
+        "map_sha256": "887ed85197892b9dddb075c9b6ca7a0ed15950cadce1475edd91c9137ce4bf0e",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1293,
+          "errors": 0,
+          "p50_ms": 0.496542,
+          "p99_ms": 0.5524099999999998,
+          "max_ms": 0.59775,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Silverstone",
+        "seed": 66013,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 64.61,
+          "sim_time_s": 64.61,
+          "track_limit_excursions": 0,
+          "progress_m": 470.691,
+          "track_length_m": 470.944
+        },
+        "map_sha256": "887ed85197892b9dddb075c9b6ca7a0ed15950cadce1475edd91c9137ce4bf0e",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1293,
+          "errors": 0,
+          "p50_ms": 0.511917,
+          "p99_ms": 0.9973289199999972,
+          "max_ms": 7.10375,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Spa",
+        "seed": 66011,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 76.32,
+          "sim_time_s": 76.32,
+          "track_limit_excursions": 0,
+          "progress_m": 559.702,
+          "track_length_m": 560.004
+        },
+        "map_sha256": "838c620fa2f2eed182178d1fa7df452a2481685c63d61fb96d8d006df9117194",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1527,
+          "errors": 0,
+          "p50_ms": 0.503875,
+          "p99_ms": 0.59123442,
+          "max_ms": 0.672625,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Spa",
+        "seed": 66012,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 76.32,
+          "sim_time_s": 76.32,
+          "track_limit_excursions": 0,
+          "progress_m": 559.702,
+          "track_length_m": 560.004
+        },
+        "map_sha256": "838c620fa2f2eed182178d1fa7df452a2481685c63d61fb96d8d006df9117194",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1527,
+          "errors": 0,
+          "p50_ms": 0.50325,
+          "p99_ms": 0.59123876,
+          "max_ms": 0.825083,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Spa",
+        "seed": 66013,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 76.32,
+          "sim_time_s": 76.32,
+          "track_limit_excursions": 0,
+          "progress_m": 559.702,
+          "track_length_m": 560.004
+        },
+        "map_sha256": "838c620fa2f2eed182178d1fa7df452a2481685c63d61fb96d8d006df9117194",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 1527,
+          "errors": 0,
+          "p50_ms": 0.507125,
+          "p99_ms": 0.62615642,
+          "max_ms": 1.683542,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Zandvoort",
+        "seed": 66011,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 48.67,
+          "sim_time_s": 48.67,
+          "track_limit_excursions": 0,
+          "progress_m": 345.008,
+          "track_length_m": 345.319
+        },
+        "map_sha256": "b5e4c6c44d881237351dd0152495fe261925427e95438775b3faf98ab107c679",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 974,
+          "errors": 0,
+          "p50_ms": 0.5158130000000001,
+          "p99_ms": 0.8815731799999996,
+          "max_ms": 1.779458,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Zandvoort",
+        "seed": 66012,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 48.67,
+          "sim_time_s": 48.67,
+          "track_limit_excursions": 0,
+          "progress_m": 345.008,
+          "track_length_m": 345.319
+        },
+        "map_sha256": "b5e4c6c44d881237351dd0152495fe261925427e95438775b3faf98ab107c679",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 974,
+          "errors": 0,
+          "p50_ms": 0.504541,
+          "p99_ms": 0.5652024999999999,
+          "max_ms": 0.667334,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      },
+      {
+        "candidate": "gp2_restore",
+        "track": "Zandvoort",
+        "seed": 66013,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            120,
+            160,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 48.67,
+          "sim_time_s": 48.67,
+          "track_limit_excursions": 0,
+          "progress_m": 345.008,
+          "track_length_m": 345.319
+        },
+        "map_sha256": "b5e4c6c44d881237351dd0152495fe261925427e95438775b3faf98ab107c679",
+        "frame_shapes": [
+          [
+            120,
+            160,
+            3
+          ]
+        ],
+        "latency": {
+          "completed_actions": 974,
+          "errors": 0,
+          "p50_ms": 0.497792,
+          "p99_ms": 0.58021384,
+          "max_ms": 0.71375,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false,
+          "includes_camera_rendering": false,
+          "deadline_enforced_by_simulator": false
+        },
+        "scope": "public_cpu_camera_practice_only",
+        "official_submission_validated": false,
+        "rejection_reasons": []
+      }
+    ]
+  },
+  "validation": {
+    "selected_laps_after_screening": 76,
+    "clean_laps": 76,
+    "track_limit_excursions": 0,
+    "no_sampled_policy_calls_over_50ms": false,
+    "original_stint_latency_gate_passed": false,
+    "original_stint_timing_outliers": [
+      {
+        "track": "Spa",
+        "scenario": "stint",
+        "latency": {
+          "actions": 16455,
+          "p95_ms": 0.6343162,
+          "max_ms": 125.068375,
+          "over_50ms": 1,
+          "includes_IPC": false
+        }
+      }
+    ],
+    "stints": [
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Spielberg",
+        "scenario": "stint",
+        "seed": 63001,
+        "requested_laps": 10,
+        "completed_laps": 10,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          46.97,
+          47.33,
+          48.29,
+          55.75,
+          47.93,
+          48.24,
+          48.71,
+          49.0,
+          49.44,
+          49.77
+        ],
+        "total_sim_time_s": 491.43,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": 0.12786681528869262,
+        "pit_events": [
+          {
+            "event": "requested",
+            "sim_time_s": 142.6,
+            "lap": 4,
+            "compound": "hard",
+            "wear": 0.3059361792884632,
+            "already_served": false
+          },
+          {
+            "event": "service_completed",
+            "sim_time_s": 150.6,
+            "lap": 4,
+            "compound": "hard"
+          }
+        ],
+        "side_events": [],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 9829,
+          "p95_ms": 0.5685666,
+          "max_ms": 5.927334,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "0dcb07d7fb28d8105a8d86384075fb970b202b2d888022bf90965e2ce3dc9d23",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic radar and virtual pit acknowledgement; tyre model uses template estimates."
+      },
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Silverstone",
+        "scenario": "stint",
+        "seed": 63001,
+        "requested_laps": 10,
+        "completed_laps": 10,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          65.56,
+          66.94,
+          74.97,
+          67.52,
+          68.11,
+          68.76,
+          69.4,
+          69.87,
+          70.64,
+          71.45
+        ],
+        "total_sim_time_s": 693.22,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": 0.3314002082979033,
+        "pit_events": [
+          {
+            "event": "requested",
+            "sim_time_s": 132.5,
+            "lap": 3,
+            "compound": "hard",
+            "wear": 0.27976065388594085,
+            "already_served": false
+          },
+          {
+            "event": "service_completed",
+            "sim_time_s": 140.5,
+            "lap": 3,
+            "compound": "hard"
+          }
+        ],
+        "side_events": [],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 13865,
+          "p95_ms": 0.5844086,
+          "max_ms": 4.7195,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "0dcb07d7fb28d8105a8d86384075fb970b202b2d888022bf90965e2ce3dc9d23",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic radar and virtual pit acknowledgement; tyre model uses template estimates."
+      },
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Spa",
+        "scenario": "stint",
+        "seed": 63001,
+        "requested_laps": 10,
+        "completed_laps": 10,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          77.65,
+          79.2,
+          86.69,
+          79.86,
+          80.81,
+          81.63,
+          82.63,
+          83.77,
+          84.8,
+          85.68
+        ],
+        "total_sim_time_s": 822.72,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": -0.0644522095863613,
+        "pit_events": [
+          {
+            "event": "requested",
+            "sim_time_s": 156.85,
+            "lap": 3,
+            "compound": "hard",
+            "wear": 0.33264763105847645,
+            "already_served": false
+          },
+          {
+            "event": "service_completed",
+            "sim_time_s": 164.85,
+            "lap": 3,
+            "compound": "hard"
+          }
+        ],
+        "side_events": [],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 16455,
+          "p95_ms": 0.6343162,
+          "max_ms": 125.068375,
+          "over_50ms": 1,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "0dcb07d7fb28d8105a8d86384075fb970b202b2d888022bf90965e2ce3dc9d23",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic radar and virtual pit acknowledgement; tyre model uses template estimates."
+      },
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Zandvoort",
+        "scenario": "stint",
+        "seed": 63001,
+        "requested_laps": 10,
+        "completed_laps": 10,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          49.5,
+          49.53,
+          50.56,
+          58.17,
+          50.09,
+          50.42,
+          50.86,
+          51.42,
+          51.77,
+          52.09
+        ],
+        "total_sim_time_s": 514.41,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": -0.06357086245546337,
+        "pit_events": [
+          {
+            "event": "requested",
+            "sim_time_s": 149.6,
+            "lap": 4,
+            "compound": "hard",
+            "wear": 0.3077235972878488,
+            "already_served": false
+          },
+          {
+            "event": "service_completed",
+            "sim_time_s": 157.6,
+            "lap": 4,
+            "compound": "hard"
+          }
+        ],
+        "side_events": [],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 10289,
+          "p95_ms": 0.565625,
+          "max_ms": 1.868666,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "0dcb07d7fb28d8105a8d86384075fb970b202b2d888022bf90965e2ce3dc9d23",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic radar and virtual pit acknowledgement; tyre model uses template estimates."
+      }
+    ],
+    "near_edge_recovery": {
+      "scope": "custom_public_CPU_physics_only; solo near-edge start",
+      "minimum_progress_fraction": 0.999,
+      "scheduled_cases": 8,
+      "cases": [
+        {
+          "track": "Spielberg",
+          "grip_fraction": 0.6,
+          "start_offset_m": -0.69875,
+          "start_yaw_offset_rad": -0.2,
+          "result": {
+            "track": "Spielberg",
+            "valid": true,
+            "reason": "completed",
+            "laps": 1,
+            "lap_time_s": 60.4,
+            "sim_time_s": 60.4,
+            "track_limit_excursions": 0,
+            "progress_m": 343.146,
+            "track_length_m": 343.323
+          },
+          "max_policy_ms": 0.682417,
+          "over_50ms": 0,
+          "neural_calls": 0
+        },
+        {
+          "track": "Spielberg",
+          "grip_fraction": 0.6,
+          "start_offset_m": 0.69875,
+          "start_yaw_offset_rad": 0.2,
+          "result": {
+            "track": "Spielberg",
+            "valid": true,
+            "reason": "completed",
+            "laps": 1,
+            "lap_time_s": 60.42,
+            "sim_time_s": 60.42,
+            "track_limit_excursions": 0,
+            "progress_m": 343.19,
+            "track_length_m": 343.323
+          },
+          "max_policy_ms": 0.588625,
+          "over_50ms": 0,
+          "neural_calls": 0
+        },
+        {
+          "track": "Silverstone",
+          "grip_fraction": 0.6,
+          "start_offset_m": -0.74308,
+          "start_yaw_offset_rad": -0.2,
+          "result": {
+            "track": "Silverstone",
+            "valid": true,
+            "reason": "completed",
+            "laps": 1,
+            "lap_time_s": 84.08,
+            "sim_time_s": 84.08,
+            "track_limit_excursions": 0,
+            "progress_m": 470.807,
+            "track_length_m": 470.944
+          },
+          "max_policy_ms": 1.239,
+          "over_50ms": 0,
+          "neural_calls": 0
+        },
+        {
+          "track": "Silverstone",
+          "grip_fraction": 0.6,
+          "start_offset_m": 0.74308,
+          "start_yaw_offset_rad": 0.2,
+          "result": {
+            "track": "Silverstone",
+            "valid": true,
+            "reason": "completed",
+            "laps": 1,
+            "lap_time_s": 84.16,
+            "sim_time_s": 84.16,
+            "track_limit_excursions": 0,
+            "progress_m": 470.786,
+            "track_length_m": 470.944
+          },
+          "max_policy_ms": 0.68175,
+          "over_50ms": 0,
+          "neural_calls": 0
+        },
+        {
+          "track": "Spa",
+          "grip_fraction": 0.6,
+          "start_offset_m": -0.7664850000000001,
+          "start_yaw_offset_rad": -0.2,
+          "result": {
+            "track": "Spa",
+            "valid": true,
+            "reason": "completed",
+            "laps": 1,
+            "lap_time_s": 99.05,
+            "sim_time_s": 99.05,
+            "track_limit_excursions": 0,
+            "progress_m": 559.854,
+            "track_length_m": 560.004
+          },
+          "max_policy_ms": 2.514917,
+          "over_50ms": 0,
+          "neural_calls": 1
+        },
+        {
+          "track": "Spa",
+          "grip_fraction": 0.6,
+          "start_offset_m": 0.7664850000000001,
+          "start_yaw_offset_rad": 0.2,
+          "result": {
+            "track": "Spa",
+            "valid": true,
+            "reason": "completed",
+            "laps": 1,
+            "lap_time_s": 99.04,
+            "sim_time_s": 99.04,
+            "track_limit_excursions": 0,
+            "progress_m": 559.862,
+            "track_length_m": 560.004
+          },
+          "max_policy_ms": 1.386875,
+          "over_50ms": 0,
+          "neural_calls": 2
+        },
+        {
+          "track": "Zandvoort",
+          "grip_fraction": 0.6,
+          "start_offset_m": -0.51647,
+          "start_yaw_offset_rad": -0.2,
+          "result": {
+            "track": "Zandvoort",
+            "valid": true,
+            "reason": "completed",
+            "laps": 1,
+            "lap_time_s": 63.15,
+            "sim_time_s": 63.15,
+            "track_limit_excursions": 0,
+            "progress_m": 345.005,
+            "track_length_m": 345.319
+          },
+          "max_policy_ms": 0.637792,
+          "over_50ms": 0,
+          "neural_calls": 0
+        },
+        {
+          "track": "Zandvoort",
+          "grip_fraction": 0.6,
+          "start_offset_m": 0.51647,
+          "start_yaw_offset_rad": 0.2,
+          "result": {
+            "track": "Zandvoort",
+            "valid": true,
+            "reason": "completed",
+            "laps": 1,
+            "lap_time_s": 63.16,
+            "sim_time_s": 63.16,
+            "track_limit_excursions": 0,
+            "progress_m": 345.162,
+            "track_length_m": 345.319
+          },
+          "max_policy_ms": 0.65875,
+          "over_50ms": 0,
+          "neural_calls": 0
+        }
+      ],
+      "official_hidden_track_validated": false,
+      "physical_pits_traffic_validated": false
+    },
+    "outside_corner_synthetic_radar": [
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Spielberg",
+        "scenario": "side_corner_start",
+        "seed": 63001,
+        "requested_laps": 1,
+        "completed_laps": 1,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          47.32
+        ],
+        "total_sim_time_s": 47.32,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": 0.10033373409491955,
+        "pit_events": [],
+        "side_events": [
+          {
+            "sim_time_s": 0.0,
+            "duration_s": 0.8,
+            "side": -1,
+            "start_station_m": 34.5,
+            "outer_edge_clearance_m": 0.35
+          }
+        ],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 947,
+          "p95_ms": 0.5803875,
+          "max_ms": 4.669708,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "0dcb07d7fb28d8105a8d86384075fb970b202b2d888022bf90965e2ce3dc9d23",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic radar and virtual pit acknowledgement; tyre model uses template estimates."
+      },
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Silverstone",
+        "scenario": "side_corner_start",
+        "seed": 63001,
+        "requested_laps": 1,
+        "completed_laps": 1,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          65.43
+        ],
+        "total_sim_time_s": 65.43,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": 0.18150783903901582,
+        "pit_events": [],
+        "side_events": [
+          {
+            "sim_time_s": 0.0,
+            "duration_s": 0.8,
+            "side": -1,
+            "start_station_m": 70.0,
+            "outer_edge_clearance_m": 0.35
+          }
+        ],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 1309,
+          "p95_ms": 0.7955003999999996,
+          "max_ms": 5.900542,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "0dcb07d7fb28d8105a8d86384075fb970b202b2d888022bf90965e2ce3dc9d23",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic radar and virtual pit acknowledgement; tyre model uses template estimates."
+      },
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Spa",
+        "scenario": "side_corner_start",
+        "seed": 63001,
+        "requested_laps": 1,
+        "completed_laps": 1,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          76.97
+        ],
+        "total_sim_time_s": 76.97,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": -0.09136755453528264,
+        "pit_events": [],
+        "side_events": [
+          {
+            "sim_time_s": 0.0,
+            "duration_s": 0.8,
+            "side": -1,
+            "start_station_m": 29.5,
+            "outer_edge_clearance_m": 0.35
+          }
+        ],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 1540,
+          "p95_ms": 0.58817325,
+          "max_ms": 1.315583,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "0dcb07d7fb28d8105a8d86384075fb970b202b2d888022bf90965e2ce3dc9d23",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic radar and virtual pit acknowledgement; tyre model uses template estimates."
+      },
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Zandvoort",
+        "scenario": "side_corner_start",
+        "seed": 63001,
+        "requested_laps": 1,
+        "completed_laps": 1,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          49.38
+        ],
+        "total_sim_time_s": 49.38,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": -0.030480102645252555,
+        "pit_events": [],
+        "side_events": [
+          {
+            "sim_time_s": 0.0,
+            "duration_s": 0.8,
+            "side": -1,
+            "start_station_m": 29.0,
+            "outer_edge_clearance_m": 0.35
+          }
+        ],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 988,
+          "p95_ms": 0.5535354,
+          "max_ms": 3.070833,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "0dcb07d7fb28d8105a8d86384075fb970b202b2d888022bf90965e2ce3dc9d23",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic radar and virtual pit acknowledgement; tyre model uses template estimates."
+      }
+    ],
+    "steering_fault_and_resolution": [
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Spielberg",
+        "scenario": "fault",
+        "seed": 62001,
+        "synthetic_steering_bias_rad": -0.02,
+        "requested_laps": 1,
+        "completed_laps": 1,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          60.17
+        ],
+        "total_sim_time_s": 60.17,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": 0.23356200489242243,
+        "pit_events": [],
+        "side_events": [],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 1204,
+          "p95_ms": 0.5385295499999999,
+          "max_ms": 0.767667,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "383fa0e63c8288578aa7073b1b0735a809222516d3f988656387d02a7a9db3a4",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic steering bias, grip, radar and service acknowledgements; not official damage mechanics."
+      },
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Spielberg",
+        "scenario": "fault",
+        "seed": 62001,
+        "synthetic_steering_bias_rad": 0.02,
+        "requested_laps": 1,
+        "completed_laps": 1,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          60.99
+        ],
+        "total_sim_time_s": 60.99,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": 0.08608795780484638,
+        "pit_events": [],
+        "side_events": [],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 1220,
+          "p95_ms": 0.54009135,
+          "max_ms": 0.655584,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "383fa0e63c8288578aa7073b1b0735a809222516d3f988656387d02a7a9db3a4",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic steering bias, grip, radar and service acknowledgements; not official damage mechanics."
+      },
+      {
+        "kind": "public_camera_resolution_stress",
+        "track": "Spielberg",
+        "seed": 65001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            240,
+            320,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "camera_shape": [
+          240,
+          320,
+          3
+        ],
+        "result": {
+          "track": "Spielberg",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 46.57,
+          "sim_time_s": 46.57,
+          "track_limit_excursions": 0,
+          "progress_m": 343.039,
+          "track_length_m": 343.323
+        },
+        "latency": {
+          "steps": 932,
+          "p99_ms": 0.6505782299999998,
+          "max_ms": 0.932916,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false
+        },
+        "passed": true,
+        "competition_camera_validated": false,
+        "note": "Same public CPU renderer at a new resolution; not Godot."
+      },
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Silverstone",
+        "scenario": "fault",
+        "seed": 62001,
+        "synthetic_steering_bias_rad": -0.02,
+        "requested_laps": 1,
+        "completed_laps": 1,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          84.01
+        ],
+        "total_sim_time_s": 84.01,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": 0.2623346991689218,
+        "pit_events": [],
+        "side_events": [],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 1681,
+          "p95_ms": 0.597167,
+          "max_ms": 1.850625,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "383fa0e63c8288578aa7073b1b0735a809222516d3f988656387d02a7a9db3a4",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic steering bias, grip, radar and service acknowledgements; not official damage mechanics."
+      },
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Silverstone",
+        "scenario": "fault",
+        "seed": 62001,
+        "synthetic_steering_bias_rad": 0.02,
+        "requested_laps": 1,
+        "completed_laps": 1,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          85.61
+        ],
+        "total_sim_time_s": 85.61,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": 0.38690748389954566,
+        "pit_events": [],
+        "side_events": [],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 1713,
+          "p95_ms": 0.5504249999999999,
+          "max_ms": 0.688917,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "383fa0e63c8288578aa7073b1b0735a809222516d3f988656387d02a7a9db3a4",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic steering bias, grip, radar and service acknowledgements; not official damage mechanics."
+      },
+      {
+        "kind": "public_camera_resolution_stress",
+        "track": "Silverstone",
+        "seed": 65001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            240,
+            320,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "camera_shape": [
+          240,
+          320,
+          3
+        ],
+        "result": {
+          "track": "Silverstone",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 65.25,
+          "sim_time_s": 65.25,
+          "track_limit_excursions": 0,
+          "progress_m": 470.687,
+          "track_length_m": 470.944
+        },
+        "latency": {
+          "steps": 1305,
+          "p99_ms": 0.6508327200000001,
+          "max_ms": 1.094125,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false
+        },
+        "passed": true,
+        "competition_camera_validated": false,
+        "note": "Same public CPU renderer at a new resolution; not Godot."
+      },
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Spa",
+        "scenario": "fault",
+        "seed": 62001,
+        "synthetic_steering_bias_rad": -0.02,
+        "requested_laps": 1,
+        "completed_laps": 1,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          99.27
+        ],
+        "total_sim_time_s": 99.27,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": 0.08656598622576436,
+        "pit_events": [],
+        "side_events": [],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 1986,
+          "p95_ms": 0.53945875,
+          "max_ms": 1.202916,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "383fa0e63c8288578aa7073b1b0735a809222516d3f988656387d02a7a9db3a4",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic steering bias, grip, radar and service acknowledgements; not official damage mechanics."
+      },
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Spa",
+        "scenario": "fault",
+        "seed": 62001,
+        "synthetic_steering_bias_rad": 0.02,
+        "requested_laps": 1,
+        "completed_laps": 1,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          100.05
+        ],
+        "total_sim_time_s": 100.05,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": 0.043912485158229014,
+        "pit_events": [],
+        "side_events": [],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 2001,
+          "p95_ms": 0.539584,
+          "max_ms": 0.684875,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "383fa0e63c8288578aa7073b1b0735a809222516d3f988656387d02a7a9db3a4",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic steering bias, grip, radar and service acknowledgements; not official damage mechanics."
+      },
+      {
+        "kind": "public_camera_resolution_stress",
+        "track": "Spa",
+        "seed": 65001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            240,
+            320,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "camera_shape": [
+          240,
+          320,
+          3
+        ],
+        "result": {
+          "track": "Spa",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 76.31,
+          "sim_time_s": 76.31,
+          "track_limit_excursions": 0,
+          "progress_m": 559.717,
+          "track_length_m": 560.004
+        },
+        "latency": {
+          "steps": 1527,
+          "p99_ms": 0.63657066,
+          "max_ms": 0.73725,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false
+        },
+        "passed": true,
+        "competition_camera_validated": false,
+        "note": "Same public CPU renderer at a new resolution; not Godot."
+      },
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Zandvoort",
+        "scenario": "fault",
+        "seed": 62001,
+        "synthetic_steering_bias_rad": -0.02,
+        "requested_laps": 1,
+        "completed_laps": 1,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          62.88
+        ],
+        "total_sim_time_s": 62.88,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": 0.07945723907547755,
+        "pit_events": [],
+        "side_events": [],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 1258,
+          "p95_ms": 0.5403723999999999,
+          "max_ms": 1.129542,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "383fa0e63c8288578aa7073b1b0735a809222516d3f988656387d02a7a9db3a4",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic steering bias, grip, radar and service acknowledgements; not official damage mechanics."
+      },
+      {
+        "scope": "custom_public_CPU_physics",
+        "track": "Zandvoort",
+        "scenario": "fault",
+        "seed": 62001,
+        "synthetic_steering_bias_rad": 0.02,
+        "requested_laps": 1,
+        "completed_laps": 1,
+        "reason": "completed",
+        "valid": true,
+        "lap_times_s": [
+          64.57
+        ],
+        "total_sim_time_s": 64.57000000000001,
+        "track_limit_excursions": 0,
+        "offtrack_s": 0.0,
+        "minimum_center_body_margin_m": 0.07668648414971427,
+        "pit_events": [],
+        "side_events": [],
+        "pit_contract_passed": true,
+        "latency": {
+          "actions": 1292,
+          "p95_ms": 0.5403288,
+          "max_ms": 0.67525,
+          "over_50ms": 0,
+          "includes_IPC": false
+        },
+        "official_race_validated": false,
+        "physical_pit_lane_validated": false,
+        "harness_sha256": "383fa0e63c8288578aa7073b1b0735a809222516d3f988656387d02a7a9db3a4",
+        "opponent_collision_bodies": false,
+        "note": "Synthetic steering bias, grip, radar and service acknowledgements; not official damage mechanics."
+      },
+      {
+        "kind": "public_camera_resolution_stress",
+        "track": "Zandvoort",
+        "seed": 65001,
+        "simulator": {
+          "package": "cognition-grand-prix-sim",
+          "version": "0.1.0",
+          "commit": "e91c1b4f0de0121402864c60c7b5cb87870888aa",
+          "python_source_sha256": "cfc34b01ddb8692d535b62199455b97794a41403936d76b4cb4e9e407d77f00a",
+          "camera_shape": [
+            240,
+            320,
+            3
+          ],
+          "camera_backend": "public_cpu",
+          "godot_camera": false,
+          "opponents": false,
+          "pit_stops": false,
+          "tyre_strategy": false
+        },
+        "camera_shape": [
+          240,
+          320,
+          3
+        ],
+        "result": {
+          "track": "Zandvoort",
+          "valid": true,
+          "reason": "completed",
+          "laps": 1,
+          "lap_time_s": 48.83,
+          "sim_time_s": 48.83,
+          "track_limit_excursions": 0,
+          "progress_m": 345.055,
+          "track_length_m": 345.319
+        },
+        "latency": {
+          "steps": 977,
+          "p99_ms": 0.64231,
+          "max_ms": 2.398,
+          "over_50ms": 0,
+          "includes_serialization_ipc": false
+        },
+        "passed": true,
+        "competition_camera_validated": false,
+        "note": "Same public CPU renderer at a new resolution; not Godot."
+      }
+    ]
+  },
+  "latency_followup": {
+    "spa_repeat": {
+      "scope": "custom_public_CPU_physics",
+      "track": "Spa",
+      "scenario": "stint",
+      "seed": 63001,
+      "requested_laps": 10,
+      "completed_laps": 10,
+      "reason": "completed",
+      "valid": true,
+      "lap_times_s": [
+        77.65,
+        79.2,
+        86.69,
+        79.86,
+        80.81,
+        81.63,
+        82.63,
+        83.77,
+        84.8,
+        85.68
+      ],
+      "total_sim_time_s": 822.72,
+      "track_limit_excursions": 0,
+      "offtrack_s": 0.0,
+      "minimum_center_body_margin_m": -0.0644522095863613,
+      "pit_events": [
+        {
+          "event": "requested",
+          "sim_time_s": 156.85,
+          "lap": 3,
+          "compound": "hard",
+          "wear": 0.33264763105847645,
+          "already_served": false
+        },
+        {
+          "event": "service_completed",
+          "sim_time_s": 164.85,
+          "lap": 3,
+          "compound": "hard"
+        }
+      ],
+      "side_events": [],
+      "pit_contract_passed": true,
+      "slow_calls_over_10ms": [
+        {
+          "tick": 5531,
+          "sim_time_s": 276.55,
+          "wall_ms": 17.940625,
+          "cpu_ms": 17.941
+        }
+      ],
+      "latency": {
+        "actions": 16455,
+        "p95_ms": 0.5439293,
+        "max_ms": 17.940625,
+        "over_50ms": 0,
+        "includes_IPC": false
+      },
+      "official_race_validated": false,
+      "physical_pit_lane_validated": false,
+      "harness_sha256": "1317ee1a1612c371a1f48bb122db31581c2f4d7ae01767899834e65d45668e68",
+      "opponent_collision_bodies": false,
+      "note": "Synthetic radar and virtual pit acknowledgement; tyre model uses template estimates."
+    },
+    "linux_extended": {
+      "one_physical_cpu": {
+        "cpu_max": null,
+        "cases": {
+          "real_godot_solo": {
+            "roundtrip_ms": {
+              "p50_ms": 4.4757745,
+              "p95_ms": 5.27183845,
+              "max_ms": 8.634859
+            },
+            "controls_cpu_ms": {
+              "p50_ms": 0.0,
+              "p95_ms": 0.0,
+              "max_ms": 10.0
+            },
+            "controls_wall_ms": {
+              "p50_ms": 1.0886049999999998,
+              "p95_ms": 1.368467,
+              "max_ms": 2.42214
+            },
+            "parent_cpu_ms": {
+              "p50_ms": 0.0,
+              "p95_ms": 10.0,
+              "max_ms": 10.0
+            },
+            "over_50ms": 0,
+            "calls": 500,
+            "neural_calls": 0
+          },
+          "real_godot_with_synthetic_radar": {
+            "roundtrip_ms": {
+              "p50_ms": 9.0242145,
+              "p95_ms": 10.525552499999998,
+              "max_ms": 15.388049
+            },
+            "controls_cpu_ms": {
+              "p50_ms": 0.0,
+              "p95_ms": 10.0,
+              "max_ms": 10.0
+            },
+            "controls_wall_ms": {
+              "p50_ms": 5.612135,
+              "p95_ms": 6.7301265500000005,
+              "max_ms": 11.462359
+            },
+            "parent_cpu_ms": {
+              "p50_ms": 0.0,
+              "p95_ms": 10.0,
+              "max_ms": 20.0
+            },
+            "over_50ms": 0,
+            "calls": 500,
+            "neural_calls": 500
+          }
+        },
+        "official_cpu_quota_known": false,
+        "scope": "custom_paced_20Hz_real_Godot_frames_subprocess_roundtrip"
+      },
+      "official_worker_validated": false
+    },
+    "note": "Follow-up does not erase the original 125.068 ms Spa control call; its cause is not established."
+  },
+  "unit_tests": {
+    "passed": 121,
+    "logs": {
+      "artifacts/pace-recovery-unit-tests.log": {
+        "passed": 73,
+        "sha256": "c87fa0d98736374e7dbc1ba161d9f4bc754e8ccd82b120dbb89a158e99d04c4a"
+      },
+      "artifacts/pace-recovery-race-tools-tests.log": {
+        "passed": 48,
+        "sha256": "b75902392bca64958a1e3b77ae7c84f9ad3b095f63df9e2e41762e1d1b667d5f"
+      }
+    }
+  },
+  "linux_timing": {
+    "one_physical_cpu": {
+      "cpu_max": null,
+      "cases": {
+        "real_godot_solo": {
+          "roundtrip_ms": {
+            "p50_ms": 4.609659,
+            "p95_ms": 5.4323643,
+            "max_ms": 6.67903
+          },
+          "controls_cpu_ms": {
+            "p50_ms": 10.0,
+            "p95_ms": 10.0,
+            "max_ms": 10.0
+          },
+          "controls_wall_ms": {
+            "p50_ms": 1.19977,
+            "p95_ms": 1.370927,
+            "max_ms": 1.81942
+          },
+          "parent_cpu_ms": {
+            "p50_ms": 0.0,
+            "p95_ms": 2.9999999999999716,
+            "max_ms": 10.0
+          },
+          "over_50ms": 0,
+          "calls": 75,
+          "neural_calls": 0
+        },
+        "real_godot_with_synthetic_radar": {
+          "roundtrip_ms": {
+            "p50_ms": 9.368489,
+            "p95_ms": 10.636702999999999,
+            "max_ms": 11.05914
+          },
+          "controls_cpu_ms": {
+            "p50_ms": 0.0,
+            "p95_ms": 0.0,
+            "max_ms": 0.0
+          },
+          "controls_wall_ms": {
+            "p50_ms": 5.81264,
+            "p95_ms": 6.90132,
+            "max_ms": 7.03508
+          },
+          "parent_cpu_ms": {
+            "p50_ms": 10.0,
+            "p95_ms": 10.0,
+            "max_ms": 10.0
+          },
+          "over_50ms": 0,
+          "calls": 75,
+          "neural_calls": 75
+        }
+      },
+      "official_cpu_quota_known": false,
+      "scope": "custom_paced_20Hz_real_Godot_frames_subprocess_roundtrip"
+    },
+    "official_worker_validated": false
+  },
+  "runtime_source_files_sha256": {
+    "driver.py": "107ece421ef88ee184c5176ccc54f54f81112db5bac6835e94a5e589385f9f85",
+    "requirements.txt": "99f43573522565d7c480efd1f954892948033915df6a4e685327e995d3396eb6",
+    "apex/package.py": "40c31fbb9352f62ac3704c796012d9692b4d20036973550bba6b06c42d6cf80e",
+    "apex/benchmark.py": "0b0bb614d6b0a3113494d111dc3ba6bd8400d2eb8409c317bf8e47143b87ecef",
+    "apex/research.py": "ee4cdbbead224bdfd7650c1c1f2e6bb6081f4417be5a2ba12a0c49b7ae51d083",
+    "apex/rsi_worker.py": "d78e87241588c6a733d9090da6849c88a433da08c728c441094507004ae2a801",
+    "apex/geometry_config.py": "08aea3086812f0efce349a8224427732c29a5c20d0fa09876e27b1d2464bd0ab",
+    "apex/resnet_train.py": "1f6fd92b89ef26765fb86c2458a44218b41600c010e17f8bf5dbe2134aed42d4",
+    "apex/policy.py": "9664db995d96267fc21b08ccd4229ab42b9691beb86ec286941496a929d3ed38",
+    "apex/propose.py": "4bbadc69b30740e3928b1be4a5d93ab3679cc4fea5615265d36f4919540c9955",
+    "apex/refine.py": "9c38552ce554c0fb24abe11e8e47dedb7c7a4c1e1907e87bbd1f0bbbe210fb49",
+    "apex/__init__.py": "e703427a419053bb48977457c38c168123d421fd605b4e770956345714320ea8",
+    "apex/strategy.py": "1ddcf637b9f5caafd5057178d49e9ee3e24725ed0db7b28c5ddebe1bafa94808",
+    "apex/resnet_model.py": "c64b9c86817c25f56f4e9b9e777531464f76caa6a82684468699e7476039e4be",
+    "apex/features.py": "9bb6536df76655aea69af382409a10208e28adef47868abeb860b7202e630b2f",
+    "apex/runtime.py": "b61713901190f3653eeaf97a5ff661c853a852e205622f083b90272a7194df88",
+    "apex/model.py": "6a3ece82d2c5428d92681071f5f384687f562253468f03615fb7498edd963e8c",
+    "apex/resnet_numpy.py": "9d1c883a9180b97c91c6e7da5a89a77589733e90f602e3ed2de56e74ec69537a",
+    "apex/routing.py": "a4f882651e3092f5353d8c87c5487cc9fe8911824bb2cde4bdb1f657c5bf6de3",
+    "apex/traffic.py": "83c427957ca8dc242e91a6365104d7a7e8a5ca0712add0fe3b7787fd8b89c584",
+    "apex/train.py": "a63c02e55bea4621922d8c53299e93182d35c53f6e0ebaa6763a8767c172e612",
+    "apex/rsi_jobs.py": "d6fa136067e312d436944e03b123daae979bdbb9c55fd408af59ebfe08635414",
+    "apex/rsi.py": "b4624829021c274d84048597a0e556e7bafd7f6a68569ffd38740ee2fad7d727",
+    "apex/data.py": "e890ad52dfcaa78fe4001f0d63bbc6fb2d142a4dd5086d1def7f81eb270b2056",
+    "apex/rsi_search.py": "ab28dfc3737934f168e1f74fa357720585e18938bd1d12eba636a3bacb6f32e2",
+    "apex/smoke.py": "1156bd23370434740a8f3f2edd10377a052555da4a0dada4abefcfa32e9c432d",
+    "participants/driving_dataset.py": "eec75e0b57f500d30ed0eba5f7b359d35666e6ec375149532cc9cd72a9ac609a",
+    "participants/gpu_policy.py": "0b78554ed0357a478aa13a1dd9cdbf9d46b8f0c1ee60c46fe12f366159f0e963",
+    "participants/check_submission.py": "e1623933c6ecbe5cced47ff764eaef2f0f1572097e9e1a42bd46721b72414d36",
+    "participants/config.py": "2f2e26f14cdb53676f99ce8ca2930b42536fa0168d50f7f4c74c604663cd679f",
+    "participants/spielberg_practice.py": "1cfd17ea1cf54f0325d2de29becf8175d8f7ea867eea6def925bc96fcca8ca3f",
+    "participants/pretrained_train.py": "e5facd8853ba80bdf78bcff0e79087fdd27630bbb6bf35bfc74ee65b7e30fe01",
+    "participants/pretrained_policy.py": "528faa8a606e4e27f7cb9e3b8c80a86ed0b37949f319de4fd55b1d1a59a02668",
+    "participants/rookie_demos.py": "9dd0cab8315c948f3a35df8a1486a9e9d4f6277823b30891225e60a9d970076b",
+    "participants/rookie.py": "270551ef01dcee734c7e696d805be9abf7a680e3a53064d516f1bcc8772fa64c",
+    "participants/cv_planner.py": "3ebbeddaa193ac7756b8e807a0d33ce3a257cdb8134bf59e0f8ec70888fb6949",
+    "participants/__init__.py": "eb980c4e32283c24193bf131b5b48400a07afc6e440926714d03615ca11340bc",
+    "participants/practice.py": "ff7a9892ea6bccd3e5af39f87feb2377021e1e89095ccba5d8924152e2046b2e",
+    "participants/rookie_policy.py": "50ffebf7abb359ab365ed2d343948505ecffc5ecd3c980a4730eb61d0b8565ff",
+    "participants/model.py": "43dc93b2ebe824ddef02668d915089544c211e7a005dcf38372e7a5548fe86e0",
+    "participants/selftest.py": "a4404cb7ec71a9e4d816c0ce9e0d42ac2bf29ebfb4615c98f9ee7fb5c1e919e8",
+    "participants/track_model.py": "221f586a0b3c3726b078fb6f171177a065f8114f53f4481263bda6d6b19ea3b8",
+    "participants/gpu_train.py": "0f1fdec72b7b90fe25107e453b1d0d9fa16ae997f5c8c4bb12b1ddfff8580704",
+    "participants/starter_training.py": "1e735d481e282267101eff602b5341e712a6ada9bd62fe716dff447289ff7367",
+    "participants/cpu_safe_loading_example.py": "b0bec136f033c0accfd81becc24e85248f82a10902fa48983907746ed6c1a934",
+    "participants/train.py": "32d0c724672178045ae2f5da490d20de13ef3d444eabd96551138b93427d8427",
+    "participants/tyre_strategy.py": "a64e1a7be332328572cfd052ef95f3b8192f19f3abfd96eec5d1edda2e0de308",
+    "participants/worker_policy.py": "f273d8578907746157fe71b050f4f822154f0c456f9f59186f3d6bb3070077d5",
+    "participants/isaac_cv_planner.py": "5416afdcf0c3adc624dd30685d4f33b08ec8db457a20538acb99723c4e1bacaf",
+    "participants/test_env_client.py": "75e2fbbcf88e7cc0487537ee6ff748dbe9ca50add3d4fe93720abb5c371b2f0e",
+    "participants/sim_adapter.py": "bbd9e7c1539a6a243efc6badb71e39bf22a7235996b9617ac5bda655f00c1788",
+    "participants/distill/benchmark.py": "b6120652ed58d211a15ea6970c281d43ca8e9c05e3fd5b43a0c06c13136b5f7a",
+    "participants/distill/policy.py": "e66b202c4278023f8bf6849db2175a531d527f41e118c264e8495e1a31ddfd3d",
+    "participants/distill/train.py": "f41b1a35952160f142a27df56f30e972f7c203feb71af05e37ea342b92d99791"
+  },
+  "raw_reports_sha256": {
+    "artifacts/pace-recovery-candidates-001/manifest.json": "5c21c8a03a050a71964104e8f9085692a2d6d084bc71083603c543a13340f404",
+    "artifacts/pace-recovery-screen-001/comparison.json": "178fc569457cde59d9e24d7db4937bdec5f9e82cfc5af28ab1f8f644111eb439",
+    "artifacts/pace-recovery-gp2_restore-remaining/fresh/comparison.json": "5e82cc81d78bcf9a2c004f6d5fbf4074730d546b0835252c1edce4fa98c6bdee",
+    "artifacts/deck-all-track-comparison.json": "3f106b73eccc6897e72af3bef74344f8930698f45aa838bb903871927f053b68",
+    "artifacts/pace-recovery-gp2_restore-quick/edges.json": "aac1948c111d5faaad05cfd00ee95a2f1ae71ad8de6b0b9ad18211edb9f4ac25",
+    "artifacts/pace-recovery-gp2_restore-quick/report.json": "4d60b664bbb73b33e73e0485921734c6496b63eb94f9f37baede4cda4de64073",
+    "artifacts/pace-recovery-gp2_restore-remaining/report.json": "2ee954f6ed6142d757f535abba77e4412c65960ea26b003e083a32b0ff70f673",
+    "artifacts/pace-recovery-gp2_restore-stints/report.json": "2e335e5171b0e5ad8f7c7f79b1257583d24705a99dac4c79735487c81aaa77e1",
+    "artifacts/pace-recovery-linux-latency.json": "309eec0fedeedc75db67e6daccf46411f904d26e34cf6f84915dc3b030713860",
+    "artifacts/pace-recovery-linux-latency-extended.json": "6b63a60b44604765e525713e6c9ff7e3e0bb79ef32ab4ef60520aa53d6c37714",
+    "artifacts/pace-recovery-spa-diagnostic.json": "fa858c98b934be7defa27cdd1f1ca241ff698c081cc04615eda1818b095ebf83",
+    "artifacts/pace-recovery-gp2-reproduction.json": "0d6944551296d793bc2f61cad9a50b0650edae1405cad40cd19428e81f48a2c0"
+  },
+  "limitations": [
+    "Public solo simulator and custom harnesses do not validate official Godot/H100 race execution.",
+    "Radar is synthetic; no physical opponent collision bodies are simulated.",
+    "Stints use estimated tyre wear and virtual pit service on the main road, not the official pit lane.",
+    "GP5 hidden circuit is unavailable; results cover only four public circuits.",
+    "Local latency excludes official serialization/IPC; Linux subprocess probe is not the official worker.",
+    "Past official DNF/DSQ causes and timeout transfer remain unverified without matched replays/worker logs."
+  ],
+  "official_race_validated": false,
+  "portal_submitted": false
+}

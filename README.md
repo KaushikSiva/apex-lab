@@ -2,7 +2,19 @@
 
 A camera-driven racer and an experiment loop for Cognition Grand Prix and the Modal autoresearch track.
 
-**Current status:** The GP6 candidate preserves road-following steering while braking for side-by-side overlap, waits for three clear ticks before leaving the learned traffic controller, and forecasts next-lap tyre wear before choosing a pit stop. It retains the single-frame ResNet-18 weights because both refinement trials failed the validation gate. See [GP6 reliability and pace evidence](benchmarks/gp6-race-reliability-20261206.json).
+**Current status:** The pace-recovery candidate restores GP2 clear-road planning settings while retaining the GP6 traffic and pit fixes. It removes the blanket load-time slowdown and honors bounded checkpoint metadata. The learned traffic/fallback controller retains its separate 5.5 m/s² corner budget; grip and strike slowdowns still apply. Neural weights are unchanged. See [the pace-recovery comparison](benchmarks/pace-recovery-20261206.json).
+
+On three matched camera seeds per public circuit, mean lap times changed from **65.35 → 46.43 s at Spielberg**, **90.11 → 64.61 s at Silverstone**, **109.38 → 76.32 s at Spa**, and **67.50 → 48.67 s at Zandvoort**. Both versions had zero excursions in these comparisons. The prior GP6 measurements use the same pinned simulator/maps/seeds and were recorded earlier; these are not interleaved official race trials. Reproducing the original GP2 command returned 64.71 s at Silverstone.
+
+The selected profile uses lateral allowance 10 m/s², braking allowance 9.5 m/s², reaction allowance 0.05 s, zero extra braking margin and a 2.6 m lookahead cap. The 8 m/s speed cap is unchanged. This recovers speed through corners and braking zones; it does not raise the top-speed limit. Four profiles were screened on all four public circuits before validating the fastest clean profile.
+
+The selected candidate completed **76 subsequent local lap checks with zero excursions**, including ten-lap stints on all four circuits and reduced-grip, steering-fault, camera-resolution and synthetic-radar cases. Each stint acknowledged one tyre change without a repeat request. All **121 unit tests** passed. However, the Spa stint recorded **one 125.068 ms control call**, so the zero-late-call timing gate failed. Its cause is unconfirmed; diagnostic follow-ups are preserved in the report. This is an optional pace candidate requiring official practice, not a claim of official deadline compliance. Traffic bodies, the physical pit lane and the hidden GP5 circuit remain unvalidated.
+
+The repeat ten-lap Spa stint was clean with a 17.94 ms maximum and no calls at or above 50 ms. A separate one-CPU Linux subprocess probe completed 1,000 actions without late replies: solo p95 5.27 ms, synthetic-traffic p95 10.53 ms and maximum 15.39 ms. These follow-ups do not erase the original outlier or reproduce the official worker.
+
+### Previous GP6 candidate
+
+The GP6 candidate preserves road-following steering while braking for side-by-side overlap, waits for three clear ticks before leaving the learned traffic controller, and forecasts next-lap tyre wear before choosing a pit stop. It retains the single-frame ResNet-18 weights because both refinement trials failed the validation gate. See [GP6 reliability and pace evidence](benchmarks/gp6-race-reliability-20261206.json).
 
 The candidate completed ten-lap stints on each public circuit (Spielberg, Silverstone, Spa and Zandvoort): **40 clean laps**, one acknowledged compound change per stint, and no repeated stop after service. It also passed 20 stress laps covering near-edge starts, reduced grip, synthetic steering faults and 320×240 public-camera rendering. A synthetic outside-corner overlap caused the GP5 baseline to collide at Spa; the revised controller completed that case cleanly. These are public CPU-physics checks with synthetic radar and virtual service on the main road, not official races or pit-lane navigation.
 
@@ -116,6 +128,18 @@ python3.12 -m venv ../gp-sim-env
 ```
 
 On this machine it is already installed at `../cognition-grand-prix-sim/.venv/`, pinned to simulator commit `e91c1b4f0de0121402864c60c7b5cb87870888aa`. `requirements-practice.txt` installs that same revision on another machine.
+
+The frozen pace-recovery bundle on this machine uses the same invocation as the original GP2 run:
+
+```sh
+../cognition-grand-prix-sim/.venv/bin/gp-sim lap \
+  --track Silverstone \
+  --policy artifacts/submission-pace-recovery-001/source \
+  --entry-point driver:Drive \
+  --weights-dir artifacts/submission-pace-recovery-001/weights
+```
+
+Use `Spielberg`, `Spa` or `Zandvoort` for the other public circuits. Local bundles are not stored in Git; another machine must download the pinned code and model revisions recorded in the bundle's `submission.json`. The faster metadata requires the matching pace-recovery code. Previously pinned event submissions do not change when a new revision is published.
 
 For comparisons with recorded failures, action timing, map/package/source hashes and first/last camera frames:
 

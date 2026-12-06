@@ -8,6 +8,7 @@ from .runtime import load_runtime
 from .strategy import PitStrategy
 from .traffic import protect_traffic
 from .routing import TrafficLatch
+from .geometry_config import validate as validate_geometry
 
 
 class Drive:
@@ -20,13 +21,10 @@ class Drive:
         if weights_dir is None:
             raise FileNotFoundError("Stage one Apex checkpoint in the supplied weights directory")
         self.model, self.image_pair, self.checkpoint = load_runtime(Path(weights_dir))
-        # Keep straight-line pace while adding margin after GP4's invalid laps.
-        parameters = dict(getattr(self.model, "geometry_parameters", {}))
-        parameters["lateral_accel"] = min(parameters.get("lateral_accel", 4.2), 5.5)
-        parameters["braking"] = min(parameters.get("braking", 3.4), 6.0)
-        parameters["reaction_s"] = max(parameters.get("reaction_s", .25), .25)
-        parameters["brake_margin"] = max(parameters.get("brake_margin", .6), .5)
-        self.model.geometry_parameters = parameters
+        # Validated checkpoint metadata sets clear-road pace. The learned
+        # traffic/fallback path keeps its separate conservative corner limit.
+        self.model.geometry_parameters = validate_geometry(
+            getattr(self.model, "geometry_parameters", {}))
         self.strategy = PitStrategy()
         self.traffic_latch.reset()
         # Warm the inference path before control begins.
@@ -53,9 +51,9 @@ class Drive:
         return max(0.6, 1.0 - 0.1 * max(0, strikes))
 
     def corner_speed_limit(self, observation, steering):
-        # The learned head predicts speed independently of steering. Apply the
-        # same lateral-acceleration budget as the geometric planner, including
-        # observed grip, before sending those controls to the vehicle.
+        # The learned head predicts speed independently of steering. Retain
+        # its conservative corner envelope even when clear-road pace is tuned.
+        # Observed grip reduces this envelope before controls reach the car.
         grip = float(get(get(observation, "situation"), "grip_fraction", 1))
         if not math.isfinite(grip):
             raise ValueError("Nonfinite grip fraction")
