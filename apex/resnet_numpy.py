@@ -48,6 +48,23 @@ class NumpyPolicy:
             self.speed_cap = float(data["speed_cap"].item())
             if not 0 < self.speed_cap <= 8:
                 raise ValueError("Invalid speed cap")
+            self.geometry_steer_fraction = float(data["geometry_steer_fraction"].item()) if "geometry_steer_fraction" in data else 0.0
+            if not 0 <= self.geometry_steer_fraction <= 1:
+                raise ValueError("Invalid camera geometry steering fraction")
+            self.geometry_speed_fraction = float(data["geometry_speed_fraction"].item()) if "geometry_speed_fraction" in data else 0.0
+            if not 0 <= self.geometry_speed_fraction <= 1:
+                raise ValueError("Invalid camera geometry speed fraction")
+            self.geometry_min_distance = float(data["geometry_min_distance"].item()) if "geometry_min_distance" in data else 2.5
+            if not 1 <= self.geometry_min_distance <= 10:
+                raise ValueError("Invalid camera geometry visibility distance")
+            self.geometry_parameters = {}
+            for key, default, low, high in (("max_speed", 6.8, 1, 8),
+                                            ("lateral_accel", 4.2, 1, 8), ("braking", 3.4, 1, 8)):
+                field = "geometry_" + key
+                value = float(data[field].item()) if field in data else default
+                if not low <= value <= high:
+                    raise ValueError(f"Invalid geometry {key}")
+                self.geometry_parameters[key] = value
             self.weights = {}
             for name, shape in weight_shapes().items():
                 value = data[name]

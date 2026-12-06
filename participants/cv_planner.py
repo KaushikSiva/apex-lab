@@ -1,11 +1,16 @@
 """Camera geometry and speed planning for the official solo time trial."""
 
+from __future__ import annotations
+
 from functools import lru_cache
 import math
 
 import numpy as np
 
-from simulation.grand_prix.policy import Action, Observation
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from simulation.grand_prix.policy import Action, Observation
 
 
 _DISTANCES = np.arange(1.0, 10.25, 0.25)
@@ -74,34 +79,44 @@ def _centerline(frame: np.ndarray, calibration=()) -> tuple[np.ndarray, np.ndarr
     return _DISTANCES[:len(centers)], np.asarray(centers)
 
 
-def _target_speed(x: np.ndarray, y: np.ndarray, current_speed: float) -> float:
+def _target_speed(x: np.ndarray, y: np.ndarray, current_speed: float, *,
+                  max_speed=_MAX_SPEED, lateral_accel=_LATERAL_ACCEL, braking=_BRAKING) -> float:
     # Curvature from triples of projected centers spaced one metre apart.
     dx = np.diff(x[::4])
     dy = np.diff(y[::4])
     lengths = np.hypot(dx, dy)
     headings = np.arctan2(dy, dx)
     curvature = np.abs(np.diff(headings)) / ((lengths[:-1] + lengths[1:]) / 2)
-    limits = np.sqrt(_LATERAL_ACCEL / np.maximum(curvature, 1e-4))
+    limits = np.sqrt(lateral_accel / np.maximum(curvature, 1e-4))
     distance = np.r_[x[::4][1:-1], x[-1]]
-    limits = np.r_[limits, 1.6 if x[-1] < _DISTANCES[-1] else _MAX_SPEED]
+    limits = np.r_[limits, 1.6 if x[-1] < _DISTANCES[-1] else max_speed]
     available = np.maximum(0.0, distance - max(0.0, current_speed) * _REACTION_S - 0.6)
-    return float(min(_MAX_SPEED, np.min(np.sqrt(limits**2 + 2 * _BRAKING * available))))
+    return float(min(max_speed, np.min(np.sqrt(limits**2 + 2 * braking * available))))
+
+
+def plan(frame, current_speed, calibration=(), *, min_distance=2.5,
+         max_speed=_MAX_SPEED, lateral_accel=_LATERAL_ACCEL, braking=_BRAKING):
+    """Pure NumPy controls and visibility gate, without simulator imports."""
+    x, y = _centerline(frame, calibration)
+    if not len(x):
+        return 0.0, 0.0, False
+    lookahead = np.clip(0.90 + 0.16 * current_speed, 1.0, 1.75)
+    forward = min(lookahead, x[-1])
+    lateral = float(np.interp(forward, x, y))
+    curvature = 2 * lateral / (forward**2 + lateral**2)
+    steer = float(np.clip(math.atan(0.33 * curvature), -0.4, 0.4))
+    local_limit = math.sqrt(lateral_accel / max(abs(curvature), 1e-4))
+    speed = min(local_limit, _target_speed(x, y, current_speed, max_speed=max_speed,
+                                         lateral_accel=lateral_accel, braking=braking))
+    return steer, speed, bool(x[-1] >= min_distance)
 
 
 class Driver:
     camera_calibration = ()
 
     def drive(self, observation: Observation) -> Action:
-        x, y = _centerline(observation.frame, self.camera_calibration)
-        if not len(x):
-            return Action(0.0, 0.0)
-        lookahead = np.clip(0.90 + 0.16 * observation.speed_mps, 1.0, 1.75)
-        forward = min(lookahead, x[-1])
-        lateral = float(np.interp(forward, x, y))
-        curvature = 2 * lateral / (forward**2 + lateral**2)
-        steer = float(np.clip(math.atan(0.33 * curvature), -0.4, 0.4))
-        local_limit = math.sqrt(_LATERAL_ACCEL / max(abs(curvature), 1e-4))
-        speed = min(local_limit, _target_speed(x, y, observation.speed_mps))
+        from simulation.grand_prix.policy import Action
+        steer, speed, _ = plan(observation.frame, observation.speed_mps, self.camera_calibration)
         return Action(steer, speed)
 
 

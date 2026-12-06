@@ -20,6 +20,16 @@ class Drive:
         # Warm the inference path before control begins.
         frame = np.zeros((240, 320, 3), dtype=np.uint8)
         self.model.predict(self.image_pair(frame, None, self.model.temporal), context(0))
+        if getattr(self.model, "geometry_steer_fraction", 0) or getattr(self.model, "geometry_speed_fraction", 0):
+            # Cover both competition and public-practice resolutions before the
+            # first timed control call, including geometry imports and lookup grids.
+            for height, width in ((240, 320), (120, 160)):
+                self.geometry_plan(np.full((height, width, 3), 128, dtype=np.uint8), 4)
+
+    def geometry_plan(self, frame, speed):
+        from participants.cv_planner import plan
+        return plan(frame, speed, min_distance=getattr(self.model, "geometry_min_distance", 2.5),
+                    **getattr(self.model, "geometry_parameters", {}))
 
     def choose_starting_tyre(self, race_info):
         return self.strategy.choose_starting_tyre(race_info)
@@ -27,6 +37,21 @@ class Drive:
     def controls(self, observation):
         if self.model is None:
             raise RuntimeError("Drive.load(weights_dir) must run before drive")
+        fraction = getattr(self.model, "geometry_steer_fraction", 0)
+        speed_fraction = getattr(self.model, "geometry_speed_fraction", 0)
+        ahead = any(get(reading, "valid", False) and 0.2 < get(reading, "longitudinal_m", 0) <= 25
+                    and abs(get(reading, "lateral_m", 0)) <= 3.5
+                    for reading in (get(observation, "opponents", ()) or ()))
+        geometric = None
+        if (fraction or speed_fraction) and not ahead:
+            steer, planned_speed, confident = self.geometry_plan(get(observation, "frame"),
+                                                                 get(observation, "speed_mps"))
+            if confident:
+                grip = float(np.clip(get(get(observation, "situation"), "grip_fraction", 1), .35, 1))
+                geometric = (steer, planned_speed * float(np.sqrt(grip)))
+                if fraction == 1 and speed_fraction == 1:
+                    pit, compound = self.strategy.decide(observation)
+                    return steer, min(getattr(self.model, "speed_cap", 8), geometric[1]), pit, compound
         previous = get(observation, "previous_frame") if self.model.temporal else None
         image = self.image_pair(get(observation, "frame"), previous, self.model.temporal)
         features = context(get(observation, "speed_mps"), wear=get(observation, "tyre_wear"),
@@ -37,6 +62,10 @@ class Drive:
             raise ValueError("Nonfinite policy prediction")
         steering = float(np.clip(prediction[0], -1, 1) * 0.4)
         speed = float(np.clip(prediction[1] * 8, 0, getattr(self.model, "speed_cap", 8)))
+        if geometric is not None:
+            steering = (1 - fraction) * steering + fraction * geometric[0]
+            speed = min(getattr(self.model, "speed_cap", 8),
+                        (1 - speed_fraction) * speed + speed_fraction * geometric[1])
         pit, compound = self.strategy.decide(observation)
         return steering, speed, pit, compound
 

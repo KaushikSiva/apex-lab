@@ -2,7 +2,7 @@
 
 A camera-driven racer and an experiment loop for Cognition Grand Prix and the Modal autoresearch track.
 
-**Current status:** the public simulator is installed and working. A newly trained Rookie baseline completed four public-camera laps on Spielberg/Spa; our toy-trained Apex checkpoints collided early and need event-data training. Official Godot/H100 checks, race validation and portal submission remain outstanding. The garage dataset requires team access. **No team training GPU is provided**; use local hardware or your own cloud GPU.
+**Current status:** the expanded garage dataset is verified (67,843 frames). Real-data ResNet training and bounded adaptive experiments run on local MPS. Godot and CPU camera shards are separated; Zandvoort remains reserved for testing. Globally mixed batches improved held-out Spa error from 0.11975 to 0.08989, and the next search reached 0.08673. These are imitation errors, not lap times. A geometry-led driver with a learned fallback completed public-camera Spielberg/Spa laps; official Godot/H100 checks, race validation and portal submission remain outstanding. **No team training GPU is provided**; Modal requires workspace billing before GPU jobs can start.
 
 ## What is built
 
@@ -13,7 +13,8 @@ A camera-driven racer and an experiment loop for Cognition Grand Prix and the Mo
 - Verified shard hashes, whole-circuit validation, recovery-weighted training, synchronized camera/radar mirroring and lighting augmentation. The official test split is excluded from experiment selection.
 - Four reproducible ablations, a local latency gate, bounded H100 jobs on Modal, and a Modal Model API adapter that proposes validated follow-up configs.
 - A resumable autonomous experiment loop for both architectures: measured feedback, bounded proposals, isolated training/evaluation jobs, retained incumbents and paired-track promotion gates.
-- Exact-commit source export with a separate weights directory. Source is [published on GitHub](https://github.com/KaushikSiva/apex-lab); trained model hosting and submission remain outstanding.
+- Optional camera-geometry steering/speed planning, with the learned model handling traffic ahead or an unavailable road estimate. Geometry lookup tables warm during loading; inference skips the neural network when the planner provides the complete action.
+- Exact-commit source export with a separate weights directory. Source is [published on GitHub](https://github.com/KaushikSiva/apex-lab), and model revisions are [published on Hugging Face](https://huggingface.co/kaushiksiva/apex-grand-prix-driver). Use the exact prepared submission manifest; publishing is not portal submission.
 
 The original template instructions are preserved in [STARTER.md](STARTER.md). Its toy baseline still runs as `python -m participants.selftest`. `driver:Drive` selects the architecture from the staged checkpoint: `apex.weights.npz` for the tiny CNN or `apex-resnet.weights.npz` for the ResNet challenger. Stage exactly one; ambiguous directories are rejected. Both use the same pit controller.
 
@@ -35,6 +36,10 @@ Initial local measurement on this Mac: Apex completed a toy lap in 171 steps; ov
 ## Train on event data
 
 Get the pinned race-one ZIP from the [team garage](https://cognition-grand-prix.vercel.app/garage), verify its archive hash using [the dataset card](driving-dataset-card.md), and extract it so `data/dataset/manifest.json` and `data/dataset/shards/` exist. The trainer verifies every shard hash. Data and weights stay out of Git.
+
+The expanded release includes four CPU-rendered `race_overtake` shards. Verification checks their own 120×160 shapes, while Godot training/caching excludes them and preserves the test-circuit boundary. This release has no full race-context arrays. `python -m race_tools.export_weights` fixes unobserved context channels to their training defaults algebraically; the pit controller still receives the full observation.
+
+ResNet experiments can use `--global-shuffle` to mix circuits and segments inside each batch. The adaptive search uses this as its default ResNet baseline. `modal_rsi.py` runs one GPU with a hard per-launch bound of 80 minutes and 12 experiments, commits artifacts periodically, and never submits entries. Authentication alone does not enable Modal GPU billing.
 
 ```sh
 .venv/bin/python -m apex.train --data data/dataset \

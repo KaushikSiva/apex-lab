@@ -1,0 +1,180 @@
+{
+  "scope": "public_cpu_camera_practice_only",
+  "simulator": null,
+  "selected": "limit80",
+  "source": "/Users/kaushiksivakumar/workspace/apex-lab/artifacts/gp1-speed-source-001",
+  "cases": [
+    {
+      "candidate": "limit72",
+      "track": "Spielberg",
+      "seed": 9001,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 60.25,
+        "sim_time_s": 60.25,
+        "track_limit_excursions": 0,
+        "progress_m": 343.037,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 1205,
+        "errors": 0,
+        "p50_ms": 1.620875,
+        "p99_ms": 3.6400536400000076,
+        "max_ms": 10.884333,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "limit80",
+      "track": "Spielberg",
+      "seed": 9001,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 58.54,
+        "sim_time_s": 58.54,
+        "track_limit_excursions": 0,
+        "progress_m": 343.05,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 1171,
+        "errors": 0,
+        "p50_ms": 1.485209,
+        "p99_ms": 3.2284250999999977,
+        "max_ms": 5.507125,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "limit80",
+      "track": "Spielberg",
+      "seed": 9002,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 58.66,
+        "sim_time_s": 58.66,
+        "track_limit_excursions": 0,
+        "progress_m": 343.07,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 1174,
+        "errors": 0,
+        "p50_ms": 1.5332705,
+        "p99_ms": 2.805730409999999,
+        "max_ms": 7.263042,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "limit72",
+      "track": "Spielberg",
+      "seed": 9002,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 60.42,
+        "sim_time_s": 60.42,
+        "track_limit_excursions": 0,
+        "progress_m": 343.031,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 1209,
+        "errors": 0,
+        "p50_ms": 1.533958,
+        "p99_ms": 2.6333936400000004,
+        "max_ms": 7.03925,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "limit72",
+      "track": "Spielberg",
+      "seed": 9003,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 60.23,
+        "sim_time_s": 60.23,
+        "track_limit_excursions": 0,
+        "progress_m": 343.034,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 1205,
+        "errors": 0,
+        "p50_ms": 1.436459,
+        "p99_ms": 1.8235396799999999,
+        "max_ms": 2.045625,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    },
+    {
+      "candidate": "limit80",
+      "track": "Spielberg",
+      "seed": 9003,
+      "result": {
+        "track": "Spielberg",
+        "valid": true,
+        "reason": "completed",
+        "laps": 1,
+        "lap_time_s": 58.75,
+        "sim_time_s": 58.75,
+        "track_limit_excursions": 0,
+        "progress_m": 343.016,
+        "track_length_m": 343.323
+      },
+      "latency": {
+        "completed_actions": 1175,
+        "errors": 0,
+        "p50_ms": 1.430459,
+        "p99_ms": 1.66060092,
+        "max_ms": 1.92825,
+        "over_50ms": 0,
+        "includes_serialization_ipc": false,
+        "includes_camera_rendering": false,
+        "deadline_enforced_by_simulator": false
+      },
+      "rejection_reasons": []
+    }
+  ],
+  "competition_camera_validated": false,
+  "official_submission_validated": false,
+  "race_traffic_validated": false,
+  "pit_stops_validated": false
+}
