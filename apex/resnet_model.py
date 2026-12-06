@@ -21,6 +21,7 @@ class DrivingNet(nn.Module):
         self.register_buffer("mean", torch.tensor(MEAN).view(1, 3, 1, 1), persistent=False)
         self.register_buffer("std", torch.tensor(STD).view(1, 3, 1, 1), persistent=False)
         self.initialization = ("ResNet18_Weights.IMAGENET1K_V1" if pretrained else "random_for_testing")
+        self.temporal = True
 
     def encode(self, images):
         x = (images - self.mean) / self.std
@@ -29,9 +30,13 @@ class DrivingNet(nn.Module):
         return nn.functional.avg_pool2d(x, 2).permute(0, 2, 3, 1).flatten(1)
 
     def forward(self, images, features):
-        encoded = self.encode(torch.cat((images[:, :3], images[:, 3:]), dim=0))
-        current, previous = encoded.chunk(2, dim=0)
-        motion = (current - previous) * features[:, 12:13]
+        if self.temporal:
+            encoded = self.encode(torch.cat((images[:, :3], images[:, 3:]), dim=0))
+            current, previous = encoded.chunk(2, dim=0)
+            motion = (current - previous) * features[:, 12:13]
+        else:
+            current = self.encode(images[:, :3])
+            motion = torch.zeros_like(current)
         return self.head(torch.cat((current, motion, features), dim=1))
 
 

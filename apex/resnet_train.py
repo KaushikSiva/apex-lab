@@ -72,6 +72,7 @@ def run(dataset, output, *, validation_track="Spa", device="cuda", config=None, 
     rng = np.random.default_rng(config.seed)
     started = perf_counter()
     model = DrivingNet(pretrained=config.pretrained).to(device)
+    model.temporal = config.temporal
     initialization = {"kind": model.initialization}
     if config.pretrained:
         url = ResNet18_Weights.IMAGENET1K_V1.url

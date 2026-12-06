@@ -77,6 +77,16 @@ class ResNetTests(unittest.TestCase):
                 self.assertEqual(encode.call_count, 1)
             np.testing.assert_array_equal(runtime.head_features[VISION_FEATURES:2 * VISION_FEATURES], 0)
 
+    def test_single_frame_training_matches_masked_temporal_training(self):
+        image = image_pair(self.frames[1], self.frames[0])
+        features = context(4, history=False)
+        expected = self.expected(image, features)
+        self.model.temporal = False
+        try:
+            np.testing.assert_allclose(self.expected(image, features), expected, atol=3e-6, rtol=3e-5)
+        finally:
+            self.model.temporal = True
+
     def test_context_reaches_head_and_pit_strategy_survives_model_switch(self):
         driver = Drive()
         driver.load(self.directory.name)
