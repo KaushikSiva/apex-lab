@@ -53,13 +53,15 @@ def tensors(batch, device, *, rng=None, augment=False):
             torch.from_numpy(recovery.astype(np.float32)).to(device))
 
 
-def evaluate(model, paths, config, device, *, resize_fn=default_resize):
+def evaluate(model, paths, config, device, *, resize_fn=default_resize, prepared=None):
     import torch
     errors = []
     recovery_errors = []
     model.eval()
     with torch.inference_mode():
-        for batch in batches(paths, config.batch_size, temporal=config.temporal, resize_fn=resize_fn):
+        source = (prepared.batches(config.batch_size) if prepared is not None else
+                  batches(paths, config.batch_size, temporal=config.temporal, resize_fn=resize_fn))
+        for batch in source:
             images, features, targets, recovery = tensors(batch, device)
             prediction = model(images, features).cpu().numpy()
             error = np.abs(prediction - targets.cpu().numpy())

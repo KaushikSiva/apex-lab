@@ -99,3 +99,30 @@ def batches(paths, batch_size, *, temporal=True, rng=None, resize_fn=resize):
             selected = rows[start:start + batch_size]
             pairs = np.concatenate((images[selected], images[history[selected]]), axis=3)
             yield pairs, features[selected], labels[selected], recovery[selected]
+
+
+class MemoryDataset:
+    """Keep resized samples in RAM so each batch can mix circuits and segments."""
+
+    def __init__(self, paths, *, temporal=True, resize_fn=resize, max_bytes=2 * 1024**3):
+        parts, total, offset = [], 0, 0
+        for path in paths:
+            item = list(load_shard(path, temporal=temporal, resize_fn=resize_fn))
+            total += sum(array.nbytes for array in item)
+            if total > max_bytes:
+                raise ValueError("Resized training data exceeds the 2 GiB RAM cache limit")
+            item[3] = item[3] + offset
+            offset += len(item[0])
+            parts.append(item)
+        if not parts:
+            raise ValueError("Cannot cache an empty dataset")
+        self.images, self.features, self.labels, self.history, self.recovery = (
+            np.concatenate([part[index] for part in parts]) for index in range(5))
+        self.nbytes = total
+
+    def batches(self, batch_size, *, rng=None):
+        rows = rng.permutation(len(self.images)) if rng is not None else np.arange(len(self.images))
+        for start in range(0, len(rows), batch_size):
+            selected = rows[start:start + batch_size]
+            pairs = np.concatenate((self.images[selected], self.images[self.history[selected]]), axis=3)
+            yield pairs, self.features[selected], self.labels[selected], self.recovery[selected]

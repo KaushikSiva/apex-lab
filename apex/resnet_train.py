@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 import numpy as np
 
-from .data import batches, dataset_split, digest
+from .data import MemoryDataset, batches, dataset_split, digest
 from .resnet_numpy import CHECKPOINT, HEIGHT, WIDTH, resize
 from .train import evaluate, tensors
 
@@ -29,6 +29,7 @@ class Config:
     warmup_lr: float = 1e-3
     head_lr: float = 3e-4
     backbone_lr: float = 5e-5
+    global_shuffle: bool = False
 
     def validate(self):
         if any(type(value) is not int for value in (self.seed, self.warmup_epochs, self.finetune_epochs, self.batch_size)):
@@ -37,7 +38,7 @@ class Config:
             raise ValueError("Invalid seed or epoch count")
         if not 1 <= self.batch_size <= 1024 or not 1 <= self.recovery_weight <= 10 or not 0 < self.speed_cap <= 8:
             raise ValueError("Invalid batch size, recovery weight or speed cap")
-        if any(type(value) is not bool for value in (self.temporal, self.augment, self.pretrained)):
+        if any(type(value) is not bool for value in (self.temporal, self.augment, self.pretrained, self.global_shuffle)):
             raise ValueError("Temporal, augment and pretrained must be booleans")
         if any(not 1e-6 <= value <= 0.01 for value in (self.warmup_lr, self.head_lr, self.backbone_lr)):
             raise ValueError("Learning rates must be in [0.000001, 0.01]")
@@ -89,6 +90,9 @@ def run(dataset, output, *, validation_track="Spa", device="cuda", config=None, 
               "source_sha256": source_hashes, "parameter_count": sum(p.numel() for p in model.parameters()),
               "epochs": [], "official_test_evaluated": False, "race_validated": False}
     best = float("inf")
+    prepared = ({group: MemoryDataset(groups[group], temporal=config.temporal, resize_fn=resize)
+                 for group in ("train", "validation")} if config.global_shuffle else {})
+    report["ram_cache_bytes"] = sum(data.nbytes for data in prepared.values())
     for finetune, epochs in ((False, config.warmup_epochs), (True, config.finetune_epochs)):
         if not epochs:
             continue
@@ -99,7 +103,9 @@ def run(dataset, output, *, validation_track="Spa", device="cuda", config=None, 
             model.eval()
             model.head.train()
             total_loss, count = 0.0, 0
-            for batch in batches(groups["train"], config.batch_size, temporal=config.temporal, rng=rng, resize_fn=resize):
+            source = (prepared["train"].batches(config.batch_size, rng=rng) if prepared else
+                      batches(groups["train"], config.batch_size, temporal=config.temporal, rng=rng, resize_fn=resize))
+            for batch in source:
                 images, features, targets, recovery = tensors(batch, device, rng=rng, augment=config.augment)
                 prediction = model(images, features)
                 weight = 1 + recovery * (config.recovery_weight - 1)
@@ -115,7 +121,8 @@ def run(dataset, output, *, validation_track="Spa", device="cuda", config=None, 
                 count += len(images)
             if not count:
                 raise ValueError("No training examples")
-            metrics = evaluate(model, groups["validation"], config, device, resize_fn=resize)
+            metrics = evaluate(model, groups["validation"], config, device, resize_fn=resize,
+                               prepared=prepared.get("validation"))
             row = {"stage": "finetune-layer2" if finetune else "head-warmup", "epoch": epoch + 1,
                    "training_loss": total_loss / count, "validation": metrics}
             report["epochs"].append(row)
@@ -147,11 +154,13 @@ def main():
     parser.add_argument("--speed-cap", type=float, default=8)
     parser.add_argument("--single-frame", action="store_true")
     parser.add_argument("--no-augmentation", action="store_true")
+    parser.add_argument("--global-shuffle", action="store_true", help="mix all training shards within each batch")
     parser.add_argument("--random-init", action="store_true", help="ablation only; default uses ImageNet weights")
     args = parser.parse_args()
     config = Config(seed=args.seed, warmup_epochs=args.warmup_epochs, finetune_epochs=args.finetune_epochs,
                     batch_size=args.batch_size, speed_cap=args.speed_cap, temporal=not args.single_frame,
-                    augment=not args.no_augmentation, pretrained=not args.random_init)
+                    augment=not args.no_augmentation, pretrained=not args.random_init,
+                    global_shuffle=args.global_shuffle)
     try:
         report = run(args.data, args.output, validation_track=args.validation_track, device=args.device, config=config)
     except (OSError, ValueError, RuntimeError, ImportError) as error:

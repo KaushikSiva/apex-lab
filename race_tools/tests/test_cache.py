@@ -14,6 +14,29 @@ from race_tools.verify_dataset import digest
 
 
 class CacheTests(unittest.TestCase):
+    def test_global_shuffle_preserves_history_within_each_shard(self):
+        from apex.data import MemoryDataset, batches
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture(root)
+            paths = [root / "shards/Spielberg.npz", root / "shards/Spa.npz"]
+            for index, path in enumerate(paths):
+                with np.load(path) as shard:
+                    arrays = dict(shard)
+                arrays["frames"][0] = 20 + index * 50
+                arrays["frames"][1] = 30 + index * 50
+                np.savez(path, **arrays)
+            cached = MemoryDataset(paths)
+            expected = np.concatenate([batch[0] for batch in batches(paths, 2)])
+            actual = np.concatenate([batch[0] for batch in cached.batches(3)])
+            np.testing.assert_array_equal(actual, expected)
+            self.assertEqual(cached.history.tolist(), [0, 0, 2, 2])
+            shuffled = np.concatenate([batch[0] for batch in cached.batches(3, rng=np.random.default_rng(2026))])
+            self.assertCountEqual([tuple(row[0, 0]) for row in shuffled],
+                                  [tuple(row[0, 0]) for row in expected])
+            with self.assertRaisesRegex(ValueError, "RAM cache"):
+                MemoryDataset(paths, max_bytes=1)
+
     def test_expanded_cpu_overtaking_is_verified_but_excluded_from_godot_training(self):
         from race_tools.verify_dataset import verify
         with TemporaryDirectory() as temporary:

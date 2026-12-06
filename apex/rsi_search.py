@@ -115,6 +115,8 @@ def propose(state, settings):
         option("learning_rate", max(1e-6, config["learning_rate"] / 2),
                "A smaller learning rate may improve the incumbent's final fit.")
     else:
+        option("global_shuffle", not config.get("global_shuffle", False),
+               "Mix circuits and segments within batches to reduce forgetting between sequential shards.")
         option("finetune_epochs", min(settings["max_epochs"] - config["warmup_epochs"],
                                       max(1, config["finetune_epochs"] * 2)),
                "Allow the pretrained visual encoder more driving-specific fine-tuning.")
